@@ -14,6 +14,7 @@ pub use association::{
     association_config,
     outstation_address,
     NoOpReadHandler,
+    DeviceAttributeReadHandler,
     NoOpAssociationHandler,
     NoOpAssociationInformation,
     UnsolicitedRecorder,

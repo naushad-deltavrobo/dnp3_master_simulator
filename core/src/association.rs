@@ -71,6 +71,73 @@ impl ReadHandler for NoOpReadHandler {
     }
 }
 
+/// Device Attribute ReadHandler that captures attribute data.
+pub struct DeviceAttributeReadHandler {
+    pub attributes: std::sync::Arc<std::sync::Mutex<Vec<String>>>,
+}
+
+impl DeviceAttributeReadHandler {
+    pub fn new() -> Self {
+        Self {
+            attributes: std::sync::Arc::new(std::sync::Mutex::new(Vec::new())),
+        }
+    }
+
+    pub fn get_attributes(&self) -> Vec<String> {
+        self.attributes.lock().unwrap().clone()
+    }
+}
+
+impl ReadHandler for DeviceAttributeReadHandler {
+    fn begin_fragment(
+        &mut self,
+        read_type: ReadType,
+        header: ResponseHeader,
+    ) -> MaybeAsync<()> {
+        info!("begin_fragment read_type={:?} header={:?}", read_type, header);
+        MaybeAsync::ready(())
+    }
+
+    fn end_fragment(
+        &mut self,
+        read_type: ReadType,
+        header: ResponseHeader,
+    ) -> MaybeAsync<()> {
+        info!("end_fragment read_type={:?} header={:?}", read_type, header);
+        MaybeAsync::ready(())
+    }
+
+    fn handle_device_attribute(
+        &mut self,
+        info: dnp3::app::DeviceAttributeInfo,
+        attr: dnp3::app::attr::AnyAttribute,
+    ) -> MaybeAsync<()> {
+        let attr_str = format!(
+            "Set: {:?}, Variation: {}, Value: {}",
+            info.set,
+            info.variation,
+            format_attribute(&attr)
+        );
+        info!("device_attribute: {}", attr_str);
+        self.attributes.lock().unwrap().push(attr_str);
+        MaybeAsync::ready(())
+    }
+}
+
+fn format_attribute(attr: &dnp3::app::attr::AnyAttribute) -> String {
+    use dnp3::app::attr::AnyAttribute;
+    match attr {
+        AnyAttribute::VisibleString(s) => format!("String({})", s.value),
+        AnyAttribute::UnsignedInt(v) => format!("UInt({})", v),
+        AnyAttribute::Int(v) => format!("Int({})", v),
+        AnyAttribute::Float(v) => format!("Float({})", v),
+        AnyAttribute::OctetString(s) => format!("OctetString({} bytes)", s.value.len()),
+        AnyAttribute::BitString(b) => format!("BitString({} bytes)", b.value.len()),
+        AnyAttribute::DNP3Time(t) => format!("DNP3Time({})", t.raw_value()),
+        AnyAttribute::List(items) => format!("List({} items)", items.len()),
+    }
+}
+
 /// No-op AssociationHandler (get_current_time returns None).
 pub struct NoOpAssociationHandler;
 

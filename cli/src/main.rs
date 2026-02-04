@@ -5,8 +5,8 @@ use clap::{Parser, Subcommand};
 use dnp3_master_test_core::{
     association_config, outstation_address, wait_for_connected, Config, ConfigError,
     ConnectionStatus, NoOpAssociationHandler, NoOpAssociationInformation, NoOpReadHandler,
-    RunMetadata, spawn_master_tcp, run_core_suite, run_unsolicited_suite, run_freeze_suite,
-    run_attributes_suite,
+    DeviceAttributeReadHandler, RunMetadata, spawn_master_tcp, run_core_suite, 
+    run_unsolicited_suite, run_freeze_suite, run_attributes_suite,
     report::{ConnectionResult, TestReport, ConfigSummary, TestCaseResult, TestResult},
     UnsolicitedRecorder, UnsolicitedRecorderWrapper,
 };
@@ -241,21 +241,6 @@ fn run_suite(config_path: &std::path::Path, suite: &str) -> Result<()> {
                 .await
             }
             "attributes" => {
-                let mut assoc_handle = channel
-                    .add_association(
-                        addr,
-                        assoc_cfg,
-                        Box::new(NoOpReadHandler),
-                        Box::new(NoOpAssociationHandler),
-                        Box::new(NoOpAssociationInformation),
-                    )
-                    .await
-                    .map_err(|e| anyhow::anyhow!("add_association: {:?}", e))?;
-                channel.enable().await.map_err(|_| anyhow::anyhow!("channel enable failed"))?;
-                let timeout = config.connect_timeout_duration() + std::time::Duration::from_secs(5);
-                wait_for_connected(state_rx, timeout)
-                    .await
-                    .map_err(|()| anyhow::anyhow!("outstation not reachable"))?;
                 // Check if device attributes are disabled
                 if !config.device_attributes.enabled {
                     vec![TestCaseResult {
@@ -269,9 +254,27 @@ fn run_suite(config_path: &std::path::Path, suite: &str) -> Result<()> {
                         evidence: None,
                     }]
                 } else {
+                    let attr_handler = DeviceAttributeReadHandler::new();
+                    let attr_handler_clone = attr_handler.attributes.clone();
+                    let mut assoc_handle = channel
+                        .add_association(
+                            addr,
+                            assoc_cfg,
+                            Box::new(attr_handler),
+                            Box::new(NoOpAssociationHandler),
+                            Box::new(NoOpAssociationInformation),
+                        )
+                        .await
+                        .map_err(|e| anyhow::anyhow!("add_association: {:?}", e))?;
+                    channel.enable().await.map_err(|_| anyhow::anyhow!("channel enable failed"))?;
+                    let timeout = config.connect_timeout_duration() + std::time::Duration::from_secs(5);
+                    wait_for_connected(state_rx, timeout)
+                        .await
+                        .map_err(|()| anyhow::anyhow!("outstation not reachable"))?;
                     run_attributes_suite(
                         &mut assoc_handle,
                         config.device_attributes.request_variation,
+                        attr_handler_clone,
                     )
                     .await
                 }

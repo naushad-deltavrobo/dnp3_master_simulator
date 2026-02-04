@@ -134,19 +134,40 @@ pub async fn run_freeze_suite(
 pub async fn run_attributes_suite(
     assoc: &mut AssociationHandle,
     request_variation: u8,
+    attr_data: std::sync::Arc<std::sync::Mutex<Vec<String>>>,
 ) -> Vec<TestCaseResult> {
     use dnp3::app::attr::AttrSet;
     let mut results = Vec::new();
     let set = AttrSet::Default;
     let request = ReadRequest::device_attribute(request_variation, set);
-    let (result, req_summary, resp_summary, started_at, finished_at) =
-        run_read_test(assoc, request).await;
+    let started = chrono::Utc::now();
+    let req_summary = format!("ReadRequest::device_attribute(variation={}, set=Default)", request_variation);
+    
+    let (result, resp_summary, finished) = match assoc.read(request).await {
+        Ok(()) => {
+            let attributes = attr_data.lock().unwrap().clone();
+            let resp = if attributes.is_empty() {
+                format!("OK, but no attributes returned (outstation may not support device attributes)")
+            } else {
+                format!("OK, received {} attribute(s): {}", 
+                    attributes.len(),
+                    attributes.join("; "))
+            };
+            (TestResult::Pass, resp, chrono::Utc::now())
+        }
+        Err(e) => (
+            TestResult::Fail,
+            format!("TaskError: {:?}", e),
+            chrono::Utc::now(),
+        ),
+    };
+    
     results.push(TestCaseResult {
         id: "TC-09".to_string(),
         name: "Device Attributes Read".to_string(),
         result,
-        started_at,
-        finished_at,
+        started_at: started.to_rfc3339(),
+        finished_at: finished.to_rfc3339(),
         request_summary: Some(req_summary),
         response_summary: Some(resp_summary),
         evidence: Some(format!("variation={}, set=Default", request_variation)),

@@ -51,5 +51,5 @@ method = "freeze_and_clear"
 expect_frozen_events = true
 
 [device_attributes]
-enabled = false  # Outstation doesn't support device attributes
-request_variation = 0
+enabled = true  # Enable device attributes reading
+request_variation = 0  # 0 = any variation (default)
