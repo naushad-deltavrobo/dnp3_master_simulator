@@ -1,0 +1,9 @@
+{
+  "config_path": "config.toml",
+  "connection": {
+    "status": "ONLINE",
+    "message": null
+  },
+  "started_at": "2026-02-04T15:11:44.011213+00:00",
+  "finished_at": "2026-02-04T15:11:44.013815400+00:00"
+}

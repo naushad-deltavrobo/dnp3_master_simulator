@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DNP3 Master Test Harness</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 1rem auto; padding: 0 1rem; }
+    h1 { font-size: 1.25rem; }
+    section { margin: 1rem 0; padding: 1rem; border: 1px solid #ccc; border-radius: 6px; }
+    button { padding: 0.4rem 0.8rem; margin: 0 0.25rem 0.25rem 0; cursor: pointer; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .status { font-weight: bold; }
+    .status.online { color: green; }
+    .status.offline { color: gray; }
+    .status.fail { color: red; }
+    pre { background: #f5f5f5; padding: 0.75rem; overflow: auto; font-size: 0.85rem; }
+    .test-row { margin: 0.25rem 0; padding: 0.25rem; }
+    .test-row.pass { background: #e8f5e9; }
+    .test-row.fail { background: #ffebee; }
+    .test-row.inconclusive { background: #fff3e0; }
+  </style>
+</head>
+<body>
+  <h1>DNP3 Master Test Harness</h1>
+
+  <section>
+    <h2>Connection</h2>
+    <p>Config: <code id="configPath">config.toml</code></p>
+    <button id="btnConnect">Connect</button>
+    <span id="connectStatus" class="status offline">—</span>
+  </section>
+
+  <section>
+    <h2>Test Runner</h2>
+    <p>
+      <button id="btnRunCore">Run core</button>
+      <button id="btnRunUnsolicited">Run unsolicited</button>
+      <button id="btnRunFreeze">Run freeze</button>
+      <button id="btnRunAttributes">Run attributes</button>
+    </p>
+    <div id="testResults"></div>
+  </section>
+
+  <section>
+    <h2>Logs & Evidence</h2>
+    <button id="btnRefreshLogs">Refresh logs</button>
+    <pre id="logContent">(click Refresh logs)</pre>
+  </section>
+
+  <section>
+    <h2>Export</h2>
+    <button id="btnExport">Export support bundle</button>
+    <span id="exportResult"></span>
+  </section>
+
+  <script>
+    const API = '';
+    async function connect() {
+      document.getElementById('connectStatus').textContent = 'Connecting…';
+      document.getElementById('connectStatus').className = 'status';
+      try {
+        const r = await fetch(API + '/api/connect', { method: 'POST' });
+        const j = await r.json();
+        const el = document.getElementById('connectStatus');
+        if (j.status === 'ONLINE') {
+          el.textContent = 'ONLINE';
+          el.className = 'status online';
+        } else {
+          el.textContent = j.error || j.status || 'FAIL';
+          el.className = 'status fail';
+        }
+      } catch (e) {
+        document.getElementById('connectStatus').textContent = e.message;
+        document.getElementById('connectStatus').className = 'status fail';
+      }
+    }
+    async function runSuite(suite) {
+      const el = document.getElementById('testResults');
+      el.textContent = 'Running…';
+      try {
+        const r = await fetch(API + '/api/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ suite })
+        });
+        const j = await r.json();
+        if (j.status !== 'OK') {
+          el.innerHTML = '<p class="test-row fail">' + (j.error || 'Failed') + '</p>';
+          return;
+        }
+        const reportR = await fetch(API + '/api/report');
+        const report = await reportR.json();
+        if (report.error) {
+          el.innerHTML = '<p>Run completed. No report yet.</p>';
+          return;
+        }
+        let html = '';
+        (report.tests || []).forEach(t => {
+          const c = t.result === 'PASS' ? 'pass' : t.result === 'FAIL' ? 'fail' : 'inconclusive';
+          html += '<div class="test-row ' + c + '">' + t.id + ' ' + t.name + ': ' + t.result + '</div>';
+        });
+        el.innerHTML = html || '<p>No tests in report.</p>';
+      } catch (e) {
+        el.innerHTML = '<p class="test-row fail">' + e.message + '</p>';
+      }
+    }
+    async function refreshLogs() {
+      try {
+        const r = await fetch(API + '/api/logs');
+        const j = await r.json();
+        document.getElementById('logContent').textContent = j.logs || j.error || '(empty)';
+      } catch (e) {
+        document.getElementById('logContent').textContent = e.message;
+      }
+    }
+    async function exportBundle() {
+      const el = document.getElementById('exportResult');
+      el.textContent = 'Exporting…';
+      try {
+        const r = await fetch(API + '/api/export', { method: 'POST' });
+        const j = await r.json();
+        el.textContent = j.status === 'OK' ? 'Saved: ' + (j.path || '') : (j.error || 'Failed');
+      } catch (e) {
+        el.textContent = e.message;
+      }
+    }
+    document.getElementById('btnConnect').onclick = connect;
+    document.getElementById('btnRunCore').onclick = () => runSuite('core');
+    document.getElementById('btnRunUnsolicited').onclick = () => runSuite('unsolicited');
+    document.getElementById('btnRunFreeze').onclick = () => runSuite('freeze');
+    document.getElementById('btnRunAttributes').onclick = () => runSuite('attributes');
+    document.getElementById('btnRefreshLogs').onclick = refreshLogs;
+    document.getElementById('btnExport').onclick = exportBundle;
+  </script>
+</body>
+</html>

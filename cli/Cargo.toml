@@ -1,0 +1,22 @@
+[package]
+name = "dnp3-master-test"
+version = "0.1.0"
+edition = "2021"
+description = "DNP3 Master Test Harness CLI"
+
+[[bin]]
+name = "dnp3-master-test"
+path = "src/main.rs"
+
+[dependencies]
+dnp3-master-test-core = { path = "../core" }
+clap = { version = "4", features = ["derive"] }
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+anyhow = "1"
+chrono = "0.4"
+serde_json = "1"
+zip = "2"
+axum = { version = "0.7", features = ["json"] }
+tower-http = { version = "0.5", features = ["fs"] }

@@ -1,0 +1,55 @@
+# DNP3 Master Test Harness configuration
+# Reference: 127.0.0.1:20000, master 2, outstation 1, link 2000ms, app 6000ms
+
+[app]
+name = "dnp3-master-test-harness"
+out_dir = "./out"
+report_file = "report.json"
+
+[logging]
+level = "info"
+protocol = true
+log_file = "./out/dnp3.log"
+
+[channel]
+type = "tcp"
+endpoint = "127.0.0.1:20000"
+connect_timeout_ms = 5000
+idle_timeout_ms = 30000
+
+[master]
+master_address = 2
+decode_level = "object_values"
+link_timeout_ms = 2000
+app_timeout_ms = 6000
+
+[[associations]]
+name = "dut"
+outstation_address = 1
+enable_unsolicited = true
+startup_integrity_classes = true
+response_timeout_ms = 6000
+
+[[scans]]
+name = "integrity_class0"
+type = "class0"
+period_ms = 0
+
+[[scans]]
+name = "events_class123"
+type = "class123"
+classes = [1, 2, 3]
+period_ms = 0
+
+[unsolicited]
+expect_enabled = true
+confirm_timeout_ms = 2000
+
+[freeze]
+enabled = true
+method = "freeze_and_clear"
+expect_frozen_events = true
+
+[device_attributes]
+enabled = true
+request_variation = 0

@@ -1,0 +1,6 @@
+# Windows: if you get "link.exe not found", use the GNU target instead of MSVC.
+# 1. rustup target add x86_64-pc-windows-gnu
+# 2. Install MinGW-w64 (e.g. choco install mingw, or MSYS2) and ensure gcc is in PATH
+# 3. cargo build --release --target x86_64-pc-windows-gnu
+[target.x86_64-pc-windows-gnu]
+linker = "gcc"
