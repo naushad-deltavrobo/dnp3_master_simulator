@@ -470,6 +470,14 @@ fn load_config(path: &std::path::Path) -> Result<Config> {
 }
 
 fn init_logging(config: &Config) -> Result<()> {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    static LOGGING_INITIALIZED: AtomicBool = AtomicBool::new(false);
+
+    // Only initialize once; subsequent calls are no-ops
+    if LOGGING_INITIALIZED.swap(true, Ordering::SeqCst) {
+        return Ok(());
+    }
+
     let level = config.logging.level.as_str();
     let filter = EnvFilter::try_from_default_env()
         .unwrap_or_else(|_| EnvFilter::new(level));
@@ -486,9 +494,9 @@ fn init_logging(config: &Config) -> Result<()> {
             .open(log_path)
             .context("open log file")?;
         let subscriber = subscriber.with_writer(std::sync::Mutex::new(file));
-        tracing_subscriber::util::SubscriberInitExt::init(subscriber);
+        let _ = tracing_subscriber::util::SubscriberInitExt::try_init(subscriber);
     } else {
-        tracing_subscriber::util::SubscriberInitExt::init(subscriber);
+        let _ = tracing_subscriber::util::SubscriberInitExt::try_init(subscriber);
     }
     Ok(())
 }
