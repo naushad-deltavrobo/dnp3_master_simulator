@@ -5,7 +5,7 @@ use dnp3::app::{MaybeAsync, ResponseHeader, Timeout};
 use dnp3::link::EndpointAddress;
 use dnp3::master::{
     AssociationConfig, AssociationHandler, AssociationInformation, Classes, EventClasses,
-    ReadHandler, ReadType,
+    ReadHandler, ReadType, HeaderInfo,
 };
 use std::time::Duration;
 use tracing::info;
@@ -109,32 +109,38 @@ impl ReadHandler for DeviceAttributeReadHandler {
 
     fn handle_device_attribute(
         &mut self,
-        info: dnp3::app::DeviceAttributeInfo,
+        info: HeaderInfo,
         attr: dnp3::app::attr::AnyAttribute,
-    ) -> MaybeAsync<()> {
+    ) {
         let attr_str = format!(
-            "Set: {:?}, Variation: {}, Value: {}",
-            info.set,
+            "Variation: {}, Value: {}",
             info.variation,
             format_attribute(&attr)
         );
         info!("device_attribute: {}", attr_str);
         self.attributes.lock().unwrap().push(attr_str);
-        MaybeAsync::ready(())
     }
 }
 
 fn format_attribute(attr: &dnp3::app::attr::AnyAttribute) -> String {
-    use dnp3::app::attr::AnyAttribute;
+    use dnp3::app::attr::{AnyAttribute, KnownAttribute};
     match attr {
-        AnyAttribute::VisibleString(s) => format!("String({})", s.value),
-        AnyAttribute::UnsignedInt(v) => format!("UInt({})", v),
-        AnyAttribute::Int(v) => format!("Int({})", v),
-        AnyAttribute::Float(v) => format!("Float({})", v),
-        AnyAttribute::OctetString(s) => format!("OctetString({} bytes)", s.value.len()),
-        AnyAttribute::BitString(b) => format!("BitString({} bytes)", b.value.len()),
-        AnyAttribute::DNP3Time(t) => format!("DNP3Time({})", t.raw_value()),
-        AnyAttribute::List(items) => format!("List({} items)", items.len()),
+        AnyAttribute::Known(known) => match known {
+            KnownAttribute::String(attr_type, s) => format!("{:?}: '{}'", attr_type, s),
+            KnownAttribute::UInt(attr_type, v) => format!("{:?}: {}", attr_type, v),
+            KnownAttribute::Float(attr_type, v) => format!("{:?}: {:?}", attr_type, v),
+            KnownAttribute::Bool(attr_type, v) => format!("{:?}: {}", attr_type, v),
+            KnownAttribute::OctetString(attr_type, bytes) => {
+                format!("{:?}: {} bytes", attr_type, bytes.len())
+            }
+            KnownAttribute::DNP3Time(attr_type, timestamp) => {
+                format!("{:?}: {}", attr_type, timestamp.raw_value())
+            }
+            KnownAttribute::AttributeList(attr_type, _list) => {
+                format!("{:?}: variation list", attr_type)
+            }
+        },
+        AnyAttribute::Other(attr) => format!("Unknown attribute: {:?}", attr),
     }
 }
 

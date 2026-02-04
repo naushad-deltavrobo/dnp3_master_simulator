@@ -10,54 +10,14 @@
   },
   "tests": [
     {
-      "id": "TC-01",
-      "name": "Class 0 Integrity (Static Data)",
-      "result": "PASS",
-      "started_at": "2026-02-04T15:46:18.182355500+00:00",
-      "finished_at": "2026-02-04T15:46:18.667510600+00:00",
-      "request_summary": "ReadRequest::class_scan(...)",
-      "response_summary": "OK, completed at 2026-02-04T15:46:18.667503200+00:00",
-      "evidence": null
-    },
-    {
-      "id": "TC-02",
-      "name": "Class 1 Event Poll",
-      "result": "PASS",
-      "started_at": "2026-02-04T15:46:18.667530+00:00",
-      "finished_at": "2026-02-04T15:46:19.260556700+00:00",
-      "request_summary": "ReadRequest::class_scan(...)",
-      "response_summary": "OK, completed at 2026-02-04T15:46:19.260541600+00:00",
-      "evidence": null
-    },
-    {
-      "id": "TC-03",
-      "name": "Class 2 Event Poll",
-      "result": "PASS",
-      "started_at": "2026-02-04T15:46:19.260574200+00:00",
-      "finished_at": "2026-02-04T15:46:19.557904900+00:00",
-      "request_summary": "ReadRequest::class_scan(...)",
-      "response_summary": "OK, completed at 2026-02-04T15:46:19.557899800+00:00",
-      "evidence": null
-    },
-    {
-      "id": "TC-04",
-      "name": "Class 3 Event Poll",
-      "result": "PASS",
-      "started_at": "2026-02-04T15:46:19.557906800+00:00",
-      "finished_at": "2026-02-04T15:46:19.854290200+00:00",
-      "request_summary": "ReadRequest::class_scan(...)",
-      "response_summary": "OK, completed at 2026-02-04T15:46:19.854282600+00:00",
-      "evidence": null
-    },
-    {
-      "id": "TC-10",
-      "name": "Robustness / Reconnect (Class 0 after polls)",
-      "result": "PASS",
-      "started_at": "2026-02-04T15:46:19.854292400+00:00",
-      "finished_at": "2026-02-04T15:46:20.150483700+00:00",
-      "request_summary": "ReadRequest::class_scan(...)",
-      "response_summary": "OK, completed at 2026-02-04T15:46:20.150476+00:00",
-      "evidence": null
+      "id": "TC-09",
+      "name": "Device Attributes Read",
+      "result": "FAIL",
+      "started_at": "2026-02-04T17:04:26.690799+00:00",
+      "finished_at": "2026-02-04T17:04:27.204335900+00:00",
+      "request_summary": "ReadRequest::device_attribute(variation=0, set=Default)",
+      "response_summary": "TaskError: RejectedByIin2(Iin { iin1: Iin1 { value: 16 }, iin2: Iin2 { value: 2 } })",
+      "evidence": "variation=0, set=Default"
     }
   ],
   "log_file": "./out/dnp3.log"
