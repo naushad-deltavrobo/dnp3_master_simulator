@@ -1,0 +1,24 @@
+{
+  "config_used": {
+    "endpoint": "127.0.0.1:20000",
+    "master_address": 2,
+    "outstation_address": 1
+  },
+  "connection": {
+    "status": "ONLINE",
+    "message": null
+  },
+  "tests": [
+    {
+      "id": "TC-09",
+      "name": "Device Attributes Read",
+      "result": "FAIL",
+      "started_at": "2026-02-04T15:31:51.913539600+00:00",
+      "finished_at": "2026-02-04T15:31:52.394424200+00:00",
+      "request_summary": "ReadRequest::class_scan(...)",
+      "response_summary": "TaskError: RejectedByIin2(Iin { iin1: Iin1 { value: 16 }, iin2: Iin2 { value: 2 } })",
+      "evidence": "variation=0, set=Default"
+    }
+  ],
+  "log_file": "./out/dnp3.log"
+}

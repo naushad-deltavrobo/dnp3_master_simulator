@@ -7,7 +7,7 @@ use dnp3_master_test_core::{
     ConnectionStatus, NoOpAssociationHandler, NoOpAssociationInformation, NoOpReadHandler,
     RunMetadata, spawn_master_tcp, run_core_suite, run_unsolicited_suite, run_freeze_suite,
     run_attributes_suite,
-    report::{ConnectionResult, TestReport, ConfigSummary},
+    report::{ConnectionResult, TestReport, ConfigSummary, TestCaseResult, TestResult},
     UnsolicitedRecorder, UnsolicitedRecorderWrapper,
 };
 use std::io::Write;
@@ -256,11 +256,25 @@ fn run_suite(config_path: &std::path::Path, suite: &str) -> Result<()> {
                 wait_for_connected(state_rx, timeout)
                     .await
                     .map_err(|()| anyhow::anyhow!("outstation not reachable"))?;
-                run_attributes_suite(
-                    &mut assoc_handle,
-                    config.device_attributes.request_variation,
-                )
-                .await
+                // Check if device attributes are disabled
+                if !config.device_attributes.enabled {
+                    vec![TestCaseResult {
+                        id: "TC-09".to_string(),
+                        name: "Device Attributes Read".to_string(),
+                        result: TestResult::Inconclusive,
+                        started_at: chrono::Utc::now().to_rfc3339(),
+                        finished_at: chrono::Utc::now().to_rfc3339(),
+                        request_summary: Some("Skipped".to_string()),
+                        response_summary: Some("device_attributes.enabled = false in config".to_string()),
+                        evidence: None,
+                    }]
+                } else {
+                    run_attributes_suite(
+                        &mut assoc_handle,
+                        config.device_attributes.request_variation,
+                    )
+                    .await
+                }
             }
             _ => anyhow::bail!("unknown suite: {} (use: core, unsolicited, freeze, attributes)", suite),
         };
