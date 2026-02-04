@@ -220,25 +220,25 @@ pub async fn run_core_suite_detailed_with_data(
     });
 
     // Build class assignment map by analyzing which classes returned which points
-    use std::collections::HashMap;
-    let mut point_class_map: HashMap<(String, u16), Vec<u8>> = HashMap::new();
+    use std::collections::{HashMap, HashSet};
+    let mut point_class_map: HashMap<(String, u16), HashSet<u8>> = HashMap::new();
     
     // Scan Class 1 points
     for point in &class1_data.points {
         let key = (point.point_type.clone(), point.index);
-        point_class_map.entry(key).or_insert_with(Vec::new).push(1);
+        point_class_map.entry(key).or_insert_with(HashSet::new).insert(1);
     }
     
     // Scan Class 2 points
     for point in &class2_data.points {
         let key = (point.point_type.clone(), point.index);
-        point_class_map.entry(key).or_insert_with(Vec::new).push(2);
+        point_class_map.entry(key).or_insert_with(HashSet::new).insert(2);
     }
     
     // Scan Class 3 points
     for point in &class3_data.points {
         let key = (point.point_type.clone(), point.index);
-        point_class_map.entry(key).or_insert_with(Vec::new).push(3);
+        point_class_map.entry(key).or_insert_with(HashSet::new).insert(3);
     }
     
     // Update actual_classes for each test result's points
@@ -260,7 +260,11 @@ pub async fn run_core_suite_detailed_with_data(
                                 
                                 // Look up actual classes
                                 let key = (point_type, index);
-                                if let Some(classes) = point_class_map.get(&key) {
+                                if let Some(classes_set) = point_class_map.get(&key) {
+                                    // Convert HashSet to sorted Vec for consistent display
+                                    let mut classes: Vec<u8> = classes_set.iter().copied().collect();
+                                    classes.sort();  // Ensures [1,3] not [3,1]
+                                    
                                     point_obj.insert(
                                         "actual_classes".to_string(),
                                         serde_json::json!(classes)
