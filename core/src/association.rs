@@ -2,6 +2,10 @@
 
 use crate::config::{AssociationEntry, Config, ConfigError};
 use dnp3::app::{MaybeAsync, ResponseHeader, Timeout};
+use dnp3::app::measurement::{
+    BinaryInput, AnalogInput, Counter, DoubleBitBinaryInput,
+    FrozenCounter, FrozenAnalogInput, BinaryOutputStatus, AnalogOutputStatus,
+};
 use dnp3::link::EndpointAddress;
 use dnp3::master::{
     AssociationConfig, AssociationHandler, AssociationInformation, Classes, EventClasses,
@@ -9,6 +13,40 @@ use dnp3::master::{
 };
 use std::time::Duration;
 use tracing::info;
+use serde::{Serialize, Deserialize};
+
+/// Captured data point for all point types
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DataPoint {
+    pub point_type: String,
+    pub index: u16,
+    pub value: serde_json::Value,
+    pub flags: u8,
+    pub flags_decoded: Vec<String>,
+    pub timestamp: Option<String>,
+    pub variation: String,
+}
+
+/// Container for all captured data
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct CapturedData {
+    pub points: Vec<DataPoint>,
+}
+
+/// Decode DNP3 flags byte to human-readable strings
+pub fn decode_flags(flags: u8) -> Vec<String> {
+    let mut result = Vec::new();
+    if flags & 0x01 != 0 { result.push("ONLINE".to_string()); }
+    if flags & 0x02 != 0 { result.push("RESTART".to_string()); }
+    if flags & 0x04 != 0 { result.push("COMM_LOST".to_string()); }
+    if flags & 0x08 != 0 { result.push("REMOTE_FORCED".to_string()); }
+    if flags & 0x10 != 0 { result.push("LOCAL_FORCED".to_string()); }
+    if flags & 0x20 != 0 { result.push("CHATTER_FILTER".to_string()); }
+    if flags & 0x40 != 0 { result.push("OVER_RANGE".to_string()); }
+    if flags & 0x80 != 0 { result.push("REFERENCE_ERR".to_string()); }
+    if result.is_empty() { result.push("NONE".to_string()); }
+    result
+}
 
 /// Build AssociationConfig for the given association entry.
 pub fn association_config(
@@ -141,6 +179,242 @@ fn format_attribute(attr: &dnp3::app::attr::AnyAttribute) -> String {
             }
         },
         AnyAttribute::Other(attr) => format!("Unknown attribute: {:?}", attr),
+    }
+}
+
+/// Detailed ReadHandler that captures all point data with timestamps
+pub struct DetailedReadHandler {
+    pub data: std::sync::Arc<std::sync::Mutex<CapturedData>>,
+    current_variation: std::sync::Arc<std::sync::Mutex<String>>,
+}
+
+impl DetailedReadHandler {
+    pub fn new() -> Self {
+        Self {
+            data: std::sync::Arc::new(std::sync::Mutex::new(CapturedData::default())),
+            current_variation: std::sync::Arc::new(std::sync::Mutex::new(String::new())),
+        }
+    }
+
+    pub fn get_data(&self) -> CapturedData {
+        self.data.lock().unwrap().clone()
+    }
+
+    pub fn clear(&self) {
+        self.data.lock().unwrap().points.clear();
+    }
+}
+
+impl ReadHandler for DetailedReadHandler {
+    fn begin_fragment(
+        &mut self,
+        read_type: ReadType,
+        header: ResponseHeader,
+    ) -> MaybeAsync<()> {
+        info!("begin_fragment read_type={:?} header={:?}", read_type, header);
+        MaybeAsync::ready(())
+    }
+
+    fn end_fragment(
+        &mut self,
+        read_type: ReadType,
+        header: ResponseHeader,
+    ) -> MaybeAsync<()> {
+        info!("end_fragment read_type={:?} header={:?}", read_type, header);
+        MaybeAsync::ready(())
+    }
+
+    fn handle_binary_input(
+        &mut self,
+        info: HeaderInfo,
+        iter: &mut dyn Iterator<Item = (BinaryInput, u16)>,
+    ) {
+        let variation = format!("{}", info.variation);
+        *self.current_variation.lock().unwrap() = variation.clone();
+        
+        for (point, index) in iter {
+            let timestamp = point.time.map(|t| format!("{:?}", t));
+            
+            let data_point = DataPoint {
+                point_type: "BinaryInput".to_string(),
+                index,
+                value: serde_json::json!(point.value),
+                flags: point.flags.value,
+                flags_decoded: decode_flags(point.flags.value),
+                timestamp,
+                variation: variation.clone(),
+            };
+            
+            self.data.lock().unwrap().points.push(data_point);
+        }
+    }
+
+    fn handle_double_bit_binary_input(
+        &mut self,
+        info: HeaderInfo,
+        iter: &mut dyn Iterator<Item = (DoubleBitBinaryInput, u16)>,
+    ) {
+        let variation = format!("{}", info.variation);
+        
+        for (point, index) in iter {
+            let timestamp = point.time.map(|t| format!("{:?}", t));
+            
+            let data_point = DataPoint {
+                point_type: "DoubleBitBinaryInput".to_string(),
+                index,
+                value: serde_json::json!(format!("{:?}", point.value)),
+                flags: point.flags.value,
+                flags_decoded: decode_flags(point.flags.value),
+                timestamp,
+                variation: variation.clone(),
+            };
+            
+            self.data.lock().unwrap().points.push(data_point);
+        }
+    }
+
+    fn handle_analog_input(
+        &mut self,
+        info: HeaderInfo,
+        iter: &mut dyn Iterator<Item = (AnalogInput, u16)>,
+    ) {
+        let variation = format!("{}", info.variation);
+        
+        for (point, index) in iter {
+            let timestamp = point.time.map(|t| format!("{:?}", t));
+            
+            let data_point = DataPoint {
+                point_type: "AnalogInput".to_string(),
+                index,
+                value: serde_json::json!(point.value),
+                flags: point.flags.value,
+                flags_decoded: decode_flags(point.flags.value),
+                timestamp,
+                variation: variation.clone(),
+            };
+            
+            self.data.lock().unwrap().points.push(data_point);
+        }
+    }
+
+    fn handle_counter(
+        &mut self,
+        info: HeaderInfo,
+        iter: &mut dyn Iterator<Item = (Counter, u16)>,
+    ) {
+        let variation = format!("{}", info.variation);
+        
+        for (point, index) in iter {
+            let timestamp = point.time.map(|t| format!("{:?}", t));
+            
+            let data_point = DataPoint {
+                point_type: "Counter".to_string(),
+                index,
+                value: serde_json::json!(point.value),
+                flags: point.flags.value,
+                flags_decoded: decode_flags(point.flags.value),
+                timestamp,
+                variation: variation.clone(),
+            };
+            
+            self.data.lock().unwrap().points.push(data_point);
+        }
+    }
+
+    fn handle_frozen_counter(
+        &mut self,
+        info: HeaderInfo,
+        iter: &mut dyn Iterator<Item = (FrozenCounter, u16)>,
+    ) {
+        let variation = format!("{}", info.variation);
+        
+        for (point, index) in iter {
+            let timestamp = point.time.map(|t| format!("{:?}", t));
+            
+            let data_point = DataPoint {
+                point_type: "FrozenCounter".to_string(),
+                index,
+                value: serde_json::json!(point.value),
+                flags: point.flags.value,
+                flags_decoded: decode_flags(point.flags.value),
+                timestamp,
+                variation: variation.clone(),
+            };
+            
+            self.data.lock().unwrap().points.push(data_point);
+        }
+    }
+
+    fn handle_frozen_analog_input(
+        &mut self,
+        info: HeaderInfo,
+        iter: &mut dyn Iterator<Item = (FrozenAnalogInput, u16)>,
+    ) {
+        let variation = format!("{}", info.variation);
+        
+        for (point, index) in iter {
+            let timestamp = point.time.map(|t| format!("{:?}", t));
+            
+            let data_point = DataPoint {
+                point_type: "FrozenAnalogInput".to_string(),
+                index,
+                value: serde_json::json!(point.value),
+                flags: point.flags.value,
+                flags_decoded: decode_flags(point.flags.value),
+                timestamp,
+                variation: variation.clone(),
+            };
+            
+            self.data.lock().unwrap().points.push(data_point);
+        }
+    }
+
+    fn handle_binary_output_status(
+        &mut self,
+        info: HeaderInfo,
+        iter: &mut dyn Iterator<Item = (BinaryOutputStatus, u16)>,
+    ) {
+        let variation = format!("{}", info.variation);
+        
+        for (point, index) in iter {
+            let timestamp = point.time.map(|t| format!("{:?}", t));
+            
+            let data_point = DataPoint {
+                point_type: "BinaryOutputStatus".to_string(),
+                index,
+                value: serde_json::json!(point.value),
+                flags: point.flags.value,
+                flags_decoded: decode_flags(point.flags.value),
+                timestamp,
+                variation: variation.clone(),
+            };
+            
+            self.data.lock().unwrap().points.push(data_point);
+        }
+    }
+
+    fn handle_analog_output_status(
+        &mut self,
+        info: HeaderInfo,
+        iter: &mut dyn Iterator<Item = (AnalogOutputStatus, u16)>,
+    ) {
+        let variation = format!("{}", info.variation);
+        
+        for (point, index) in iter {
+            let timestamp = point.time.map(|t| format!("{:?}", t));
+            
+            let data_point = DataPoint {
+                point_type: "AnalogOutputStatus".to_string(),
+                index,
+                value: serde_json::json!(point.value),
+                flags: point.flags.value,
+                flags_decoded: decode_flags(point.flags.value),
+                timestamp,
+                variation: variation.clone(),
+            };
+            
+            self.data.lock().unwrap().points.push(data_point);
+        }
     }
 }
 

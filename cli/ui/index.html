@@ -15,10 +15,44 @@
     .status.offline { color: gray; }
     .status.fail { color: red; }
     pre { background: #f5f5f5; padding: 0.75rem; overflow: auto; font-size: 0.85rem; }
-    .test-row { margin: 0.25rem 0; padding: 0.25rem; }
+    .test-row { margin: 0.25rem 0; padding: 0.5rem; cursor: pointer; position: relative; user-select: none; border-radius: 4px; }
     .test-row.pass { background: #e8f5e9; }
     .test-row.fail { background: #ffebee; }
     .test-row.inconclusive { background: #fff3e0; }
+    .test-row:hover { opacity: 0.8; }
+    .test-header { font-weight: 500; }
+    .expand-icon { float: right; transition: transform 0.2s; font-size: 0.8rem; color: #666; }
+    .expand-icon.open { transform: rotate(90deg); }
+    .test-details { padding: 1rem; background: #fafafa; border-left: 3px solid #2196F3; margin: 0.25rem 0 0.5rem 0; border-radius: 0 4px 4px 0; display: none; }
+    .test-details.show { display: block; }
+    .attr-section { margin: 1.5rem 0; }
+    .attr-section h4 { margin: 0.5rem 0; color: #1976D2; font-size: 1rem; border-bottom: 2px solid #e3f2fd; padding-bottom: 0.25rem; }
+    .attr-table { width: 100%; border-collapse: collapse; margin: 0.5rem 0; font-size: 0.9rem; }
+    .attr-table th { text-align: left; background: #e3f2fd; padding: 0.5rem; font-weight: 600; border-bottom: 2px solid #2196F3; }
+    .attr-table td { padding: 0.4rem 0.5rem; border-bottom: 1px solid #eee; }
+    .attr-table td:first-child { font-weight: 500; color: #555; width: 40%; }
+    .attr-table td:last-child { color: #333; }
+    .attr-table tr:hover { background: #f5f5f5; }
+    .badge { display: inline-block; padding: 0.2rem 0.5rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600; margin-left: 0.25rem; }
+    .badge.supported { background: #c8e6c9; color: #2e7d32; }
+    .badge.not-supported { background: #ffcdd2; color: #c62828; }
+    .copy-btn { padding: 0.3rem 0.6rem; font-size: 0.8rem; margin-top: 0.5rem; cursor: pointer; }
+    .test-meta { font-size: 0.85rem; color: #666; margin: 0.5rem 0; }
+    .class-data-section { margin: 1rem 0; }
+    .class-data-section h4 { margin: 1rem 0 0.5rem 0; color: #1976D2; font-size: 1rem; border-bottom: 2px solid #e3f2fd; padding-bottom: 0.25rem; }
+    .point-table { width: 100%; border-collapse: collapse; margin: 0.5rem 0; font-size: 0.85rem; font-family: 'Courier New', monospace; }
+    .point-table thead { background: #e3f2fd; }
+    .point-table th { text-align: left; padding: 0.5rem; font-weight: 600; border-bottom: 2px solid #2196F3; }
+    .point-table td { padding: 0.4rem 0.5rem; border-bottom: 1px solid #eee; }
+    .point-table tr:hover { background: #f5f5f5; }
+    .point-type { color: #1565C0; font-weight: 500; }
+    .point-index { color: #666; }
+    .point-value { font-weight: 600; color: #2e7d32; }
+    .point-variation { color: #888; font-size: 0.8rem; }
+    .timestamp { color: #1976D2; font-weight: 500; font-size: 0.8rem; }
+    .flag-badge { display: inline-block; padding: 0.15rem 0.4rem; border-radius: 8px; font-size: 0.7rem; font-weight: 600; margin: 0 0.1rem; }
+    .flag-online { background: #c8e6c9; color: #2e7d32; }
+    .flag-offline { background: #ffcdd2; color: #c62828; }
   </style>
 </head>
 <body>
@@ -56,6 +90,264 @@
 
   <script>
     const API = '';
+    
+    function toggleDetails(testId) {
+      const details = document.getElementById('details-' + testId);
+      const icon = document.getElementById('icon-' + testId);
+      if (details && icon) {
+        const isShown = details.classList.toggle('show');
+        icon.classList.toggle('open', isShown);
+      }
+    }
+
+    function parseDeviceAttributes(responseSummary) {
+      if (!responseSummary || !responseSummary.includes('Variation:')) {
+        return null;
+      }
+      
+      const attributes = {};
+      const attrPattern = /Variation: (g0v\d+), Value: ([^:]+): (.+?)(?=; Variation:|$)/g;
+      let match;
+      
+      while ((match = attrPattern.exec(responseSummary)) !== null) {
+        const [, variation, name, value] = match;
+        attributes[name] = { variation, value: value.replace(/^'|'$/g, '') };
+      }
+      
+      return attributes;
+    }
+
+    function formatDeviceAttributesTable(attrs) {
+      if (!attrs) return '<pre>No attributes parsed</pre>';
+      
+      const identity = {
+        'DeviceManufacturersName': 'Manufacturer',
+        'ProductNameAndModel': 'Product Name',
+        'DeviceSerialNumber': 'Serial Number',
+        'DeviceManufacturerSoftwareVersion': 'Software Version',
+        'DeviceManufacturerHardwareVersion': 'Hardware Version',
+        'UserAssignedDeviceName': 'Device Name',
+        'UserAssignedId': 'User ID',
+        'UserAssignedLocation': 'Location',
+        'DeviceSubsetAndConformance': 'DNP3 Conformance'
+      };
+      
+      const capabilities = {
+        'NumBinaryInput': 'Binary Inputs',
+        'MaxBinaryInputIndex': 'Max Binary Input Index',
+        'NumDoubleBitBinaryInput': 'Double-Bit Binary Inputs',
+        'MaxDoubleBitBinaryInputIndex': 'Max Double-Bit Index',
+        'NumAnalogInput': 'Analog Inputs',
+        'MaxAnalogInputIndex': 'Max Analog Input Index',
+        'NumCounter': 'Counters',
+        'MaxCounterIndex': 'Max Counter Index',
+        'NumBinaryOutputs': 'Binary Outputs',
+        'MaxBinaryOutputIndex': 'Max Binary Output Index',
+        'NumAnalogOutputs': 'Analog Outputs',
+        'MaxAnalogOutputIndex': 'Max Analog Output Index'
+      };
+      
+      const communication = {
+        'MaxRxFragmentSize': 'Max RX Fragment Size',
+        'MaxTxFragmentSize': 'Max TX Fragment Size',
+        'LocalTimingAccuracy': 'Local Timing Accuracy (ms)',
+        'DurationOfTimeAccuracy': 'Duration of Time Accuracy (ms)'
+      };
+      
+      const support = {
+        'SupportsBinaryInputEvents': 'Binary Input Events',
+        'SupportsDoubleBitBinaryInputEvents': 'Double-Bit Binary Input Events',
+        'SupportsAnalogInputEvents': 'Analog Input Events',
+        'SupportsFrozenAnalogInputs': 'Frozen Analog Inputs',
+        'SupportsCounterEvents': 'Counter Events',
+        'SupportsFrozenCounters': 'Frozen Counters',
+        'SupportsFrozenCounterEvents': 'Frozen Counter Events',
+        'SupportsBinaryOutputEvents': 'Binary Output Events',
+        'SupportsAnalogOutputEvents': 'Analog Output Events'
+      };
+      
+      const datasets = {
+        'NumMasterDefinedDataSetProto': 'Master Defined Data Set Protocols',
+        'NumOutstationDefinedDataSetProto': 'Outstation Defined Data Set Protocols',
+        'NumMasterDefinedDataSets': 'Master Defined Data Sets',
+        'NumOutstationDefinedDataSets': 'Outstation Defined Data Sets',
+        'MaxBinaryOutputPerRequest': 'Max Binary Output Per Request'
+      };
+      
+      function renderTable(categoryAttrs, title) {
+        let found = false;
+        let html = '<div class="attr-section"><h4>' + title + '</h4><table class="attr-table"><thead><tr><th>Attribute</th><th>Value</th></tr></thead><tbody>';
+        
+        for (const [key, label] of Object.entries(categoryAttrs)) {
+          if (attrs[key]) {
+            found = true;
+            let val = attrs[key].value;
+            if (val === 'true') {
+              val = '<span class="badge supported">Supported</span>';
+            } else if (val === 'false') {
+              val = '<span class="badge not-supported">Not Supported</span>';
+            }
+            html += '<tr><td>' + label + '</td><td>' + val + '</td></tr>';
+          }
+        }
+        
+        html += '</tbody></table></div>';
+        return found ? html : '';
+      }
+      
+      let result = '';
+      result += renderTable(identity, 'Device Identity');
+      result += renderTable(communication, 'Communication');
+      result += renderTable(capabilities, 'I/O Capabilities');
+      result += renderTable(support, 'Feature Support');
+      result += renderTable(datasets, 'Data Sets & Configuration');
+      
+      return result || '<p>No categorized attributes found</p>';
+    }
+
+    function formatTestDetails(test) {
+      let html = '<div class="test-meta">';
+      html += '<div><strong>Request:</strong> ' + (test.request_summary || 'N/A') + '</div>';
+      html += '<div><strong>Started:</strong> ' + (test.started_at || 'N/A') + '</div>';
+      html += '<div><strong>Finished:</strong> ' + (test.finished_at || 'N/A') + '</div>';
+      if (test.evidence) {
+        html += '<div><strong>Evidence:</strong> ' + test.evidence + '</div>';
+      }
+      html += '</div>';
+      
+      // Handle device attributes (TC-09)
+      if (test.id === 'TC-09' && test.result === 'PASS' && test.response_summary) {
+        const attrs = parseDeviceAttributes(test.response_summary);
+        if (attrs) {
+          html += formatDeviceAttributesTable(attrs);
+          html += '<button class="copy-btn" onclick="copyToClipboard(\'' + test.id + '\')">Copy Raw Data</button>';
+          html += '<pre id="raw-' + test.id + '" style="display:none;">' + test.response_summary + '</pre>';
+        } else {
+          html += '<div><strong>Response:</strong></div><pre>' + test.response_summary + '</pre>';
+        }
+      }
+      // Handle class data (TC-01 to TC-04)
+      else if (test.captured_data && (test.id === 'TC-01' || test.id === 'TC-02' || test.id === 'TC-03' || test.id === 'TC-04')) {
+        html += formatClassData(test);
+      }
+      // Default response display
+      else {
+        html += '<div><strong>Response:</strong></div><pre>' + (test.response_summary || 'N/A') + '</pre>';
+      }
+      
+      return html;
+    }
+
+    function formatClassData(test) {
+      let html = '<div class="class-data-section">';
+      
+      const classMap = {
+        'TC-01': 'class0',
+        'TC-02': 'class1',
+        'TC-03': 'class2',
+        'TC-04': 'class3'
+      };
+      
+      const classNames = {
+        'class0': 'Class 0 - Static Data (Current Values)',
+        'class1': 'Class 1 - High Priority Events',
+        'class2': 'Class 2 - Medium Priority Events',
+        'class3': 'Class 3 - Low Priority Events'
+      };
+      
+      const classKey = classMap[test.id];
+      if (classKey && test.captured_data[classKey]) {
+        const points = test.captured_data[classKey];
+        html += '<h4>' + classNames[classKey] + '</h4>';
+        html += formatPointsTable(points, classKey.includes('class1') || classKey.includes('class2') || classKey.includes('class3'));
+      }
+      
+      html += '</div>';
+      return html;
+    }
+    
+    function formatPointsTable(points, showTimestamp) {
+      if (!points || points.length === 0) {
+        return '<p style="color: #666; font-style: italic;">No data received</p>';
+      }
+      
+      let html = '<table class="point-table">';
+      html += '<thead><tr>';
+      html += '<th>Type</th>';
+      html += '<th>Index</th>';
+      html += '<th>Value</th>';
+      html += '<th>Flags</th>';
+      html += '<th>Variation</th>';
+      if (showTimestamp) {
+        html += '<th>Timestamp</th>';
+      }
+      html += '</tr></thead><tbody>';
+      
+      points.forEach(point => {
+        html += '<tr>';
+        html += '<td class="point-type">' + point.point_type + '</td>';
+        html += '<td class="point-index">' + point.index + '</td>';
+        html += '<td class="point-value">' + formatValue(point.value) + '</td>';
+        html += '<td>' + formatFlags(point.flags_decoded) + '</td>';
+        html += '<td class="point-variation">' + point.variation + '</td>';
+        if (showTimestamp) {
+          html += '<td class="timestamp">' + (point.timestamp ? formatTimestamp(point.timestamp) : '-') + '</td>';
+        }
+        html += '</tr>';
+      });
+      
+      html += '</tbody></table>';
+      return html;
+    }
+    
+    function formatValue(value) {
+      if (typeof value === 'boolean') {
+        return value ? 'TRUE' : 'FALSE';
+      }
+      if (typeof value === 'number') {
+        return value.toFixed(2);
+      }
+      return String(value);
+    }
+    
+    function formatFlags(flags) {
+      if (!flags || flags.length === 0) return '<span class="flag-badge">NONE</span>';
+      return flags.map(f => {
+        const isOnline = f === 'ONLINE';
+        const badgeClass = isOnline ? 'flag-online' : 'flag-offline';
+        return '<span class="flag-badge ' + badgeClass + '">' + f + '</span>';
+      }).join(' ');
+    }
+    
+    function formatTimestamp(ts) {
+      try {
+        const date = new Date(ts);
+        if (isNaN(date.getTime())) return ts;
+        return date.toLocaleString('en-US', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          fractionalSecondDigits: 3
+        });
+      } catch (e) {
+        return ts;
+      }
+    }
+
+    function copyToClipboard(testId) {
+      const rawData = document.getElementById('raw-' + testId);
+      if (rawData) {
+        navigator.clipboard.writeText(rawData.textContent).then(() => {
+          alert('Raw data copied to clipboard!');
+        }).catch(err => {
+          alert('Failed to copy: ' + err);
+        });
+      }
+    }
+
     async function connect() {
       document.getElementById('connectStatus').textContent = 'Connecting…';
       document.getElementById('connectStatus').className = 'status';
@@ -75,6 +367,7 @@
         document.getElementById('connectStatus').className = 'status fail';
       }
     }
+
     async function runSuite(suite) {
       const el = document.getElementById('testResults');
       el.textContent = 'Running…';
@@ -98,13 +391,20 @@
         let html = '';
         (report.tests || []).forEach(t => {
           const c = t.result === 'PASS' ? 'pass' : t.result === 'FAIL' ? 'fail' : 'inconclusive';
-          html += '<div class="test-row ' + c + '">' + t.id + ' ' + t.name + ': ' + t.result + '</div>';
+          html += '<div class="test-row ' + c + '" onclick="toggleDetails(\'' + t.id + '\')">';
+          html += '<span class="test-header">' + t.id + ' ' + t.name + ': ' + t.result + '</span>';
+          html += '<span class="expand-icon" id="icon-' + t.id + '">▶</span>';
+          html += '</div>';
+          html += '<div id="details-' + t.id + '" class="test-details">';
+          html += formatTestDetails(t);
+          html += '</div>';
         });
         el.innerHTML = html || '<p>No tests in report.</p>';
       } catch (e) {
         el.innerHTML = '<p class="test-row fail">' + e.message + '</p>';
       }
     }
+
     async function refreshLogs() {
       try {
         const r = await fetch(API + '/api/logs');
@@ -114,6 +414,7 @@
         document.getElementById('logContent').textContent = e.message;
       }
     }
+
     async function exportBundle() {
       const el = document.getElementById('exportResult');
       el.textContent = 'Exporting…';
@@ -125,6 +426,7 @@
         el.textContent = e.message;
       }
     }
+
     document.getElementById('btnConnect').onclick = connect;
     document.getElementById('btnRunCore').onclick = () => runSuite('core');
     document.getElementById('btnRunUnsolicited').onclick = () => runSuite('unsolicited');

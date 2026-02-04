@@ -51,6 +51,8 @@ pub struct TestCaseResult {
     pub request_summary: Option<String>,
     pub response_summary: Option<String>,
     pub evidence: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub captured_data: Option<serde_json::Value>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

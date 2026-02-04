@@ -1,6 +1,7 @@
 //! Test engine: run test cases (TC-01..TC-10) and collect results.
 
 use crate::report::{TestCaseResult, TestResult};
+use crate::association::{CapturedData, DetailedReadHandler};
 use chrono::Utc;
 use dnp3::master::{AssociationHandle, Classes, EventClasses, ReadRequest};
 use std::time::Duration;
@@ -27,6 +28,7 @@ pub async fn run_core_suite(assoc: &mut AssociationHandle) -> Vec<TestCaseResult
         request_summary: Some(req_summary),
         response_summary: Some(resp_summary),
         evidence: None,
+        captured_data: None,
     });
 
     // TC-02: Class 1 event poll
@@ -45,6 +47,7 @@ pub async fn run_core_suite(assoc: &mut AssociationHandle) -> Vec<TestCaseResult
         request_summary: Some(req_summary),
         response_summary: Some(resp_summary),
         evidence: None,
+        captured_data: None,
     });
 
     // TC-03: Class 2 event poll
@@ -63,6 +66,7 @@ pub async fn run_core_suite(assoc: &mut AssociationHandle) -> Vec<TestCaseResult
         request_summary: Some(req_summary),
         response_summary: Some(resp_summary),
         evidence: None,
+        captured_data: None,
     });
 
     // TC-04: Class 3 event poll
@@ -81,6 +85,7 @@ pub async fn run_core_suite(assoc: &mut AssociationHandle) -> Vec<TestCaseResult
         request_summary: Some(req_summary),
         response_summary: Some(resp_summary),
         evidence: None,
+        captured_data: None,
     });
 
     // TC-10: Reconnect / robustness - we just do another Class 0 read to verify link still up
@@ -96,6 +101,142 @@ pub async fn run_core_suite(assoc: &mut AssociationHandle) -> Vec<TestCaseResult
         request_summary: Some(req_summary),
         response_summary: Some(resp_summary),
         evidence: None,
+        captured_data: None,
+    });
+
+    results
+}
+
+/// Run the "core" suite with detailed data capture (using handler reference)
+pub async fn run_core_suite_detailed(
+    assoc: &mut AssociationHandle,
+    handler: &DetailedReadHandler,
+) -> Vec<TestCaseResult> {
+    run_core_suite_detailed_with_data(assoc, handler.data.clone()).await
+}
+
+/// Run the "core" suite with detailed data capture (using data Arc)
+pub async fn run_core_suite_detailed_with_data(
+    assoc: &mut AssociationHandle,
+    handler_data: std::sync::Arc<std::sync::Mutex<CapturedData>>,
+) -> Vec<TestCaseResult> {
+    let mut results = Vec::new();
+    
+    // TC-01: Class 0 integrity
+    handler_data.lock().unwrap().points.clear();
+    let started = Utc::now();
+    let result = match assoc.read(ReadRequest::class_scan(Classes::class0())).await {
+        Ok(()) => TestResult::Pass,
+        Err(_) => TestResult::Fail,
+    };
+    let finished = Utc::now();
+    let class0_data = handler_data.lock().unwrap().clone();
+    
+    results.push(TestCaseResult {
+        id: "TC-01".to_string(),
+        name: "Class 0 Integrity (Static Data)".to_string(),
+        result,
+        started_at: started.to_rfc3339(),
+        finished_at: finished.to_rfc3339(),
+        request_summary: Some("ReadRequest::class_scan(Class 0)".to_string()),
+        response_summary: Some(format!("OK, {} point(s) received", class0_data.points.len())),
+        evidence: Some("Class 0 static data".to_string()),
+        captured_data: Some(serde_json::json!({ "class0": class0_data.points })),
+    });
+
+    // TC-02: Class 1 event poll
+    handler_data.lock().unwrap().points.clear();
+    let started = Utc::now();
+    let result = match assoc.read(ReadRequest::class_scan(Classes::new(
+        false,
+        EventClasses::new(true, false, false),
+    ))).await {
+        Ok(()) => TestResult::Pass,
+        Err(_) => TestResult::Fail,
+    };
+    let finished = Utc::now();
+    let class1_data = handler_data.lock().unwrap().clone();
+    
+    results.push(TestCaseResult {
+        id: "TC-02".to_string(),
+        name: "Class 1 Event Poll".to_string(),
+        result,
+        started_at: started.to_rfc3339(),
+        finished_at: finished.to_rfc3339(),
+        request_summary: Some("ReadRequest::class_scan(Class 1)".to_string()),
+        response_summary: Some(format!("OK, {} event(s) received", class1_data.points.len())),
+        evidence: Some("Class 1 events".to_string()),
+        captured_data: Some(serde_json::json!({ "class1": class1_data.points })),
+    });
+
+    // TC-03: Class 2 event poll
+    handler_data.lock().unwrap().points.clear();
+    let started = Utc::now();
+    let result = match assoc.read(ReadRequest::class_scan(Classes::new(
+        false,
+        EventClasses::new(false, true, false),
+    ))).await {
+        Ok(()) => TestResult::Pass,
+        Err(_) => TestResult::Fail,
+    };
+    let finished = Utc::now();
+    let class2_data = handler_data.lock().unwrap().clone();
+    
+    results.push(TestCaseResult {
+        id: "TC-03".to_string(),
+        name: "Class 2 Event Poll".to_string(),
+        result,
+        started_at: started.to_rfc3339(),
+        finished_at: finished.to_rfc3339(),
+        request_summary: Some("ReadRequest::class_scan(Class 2)".to_string()),
+        response_summary: Some(format!("OK, {} event(s) received", class2_data.points.len())),
+        evidence: Some("Class 2 events".to_string()),
+        captured_data: Some(serde_json::json!({ "class2": class2_data.points })),
+    });
+
+    // TC-04: Class 3 event poll
+    handler_data.lock().unwrap().points.clear();
+    let started = Utc::now();
+    let result = match assoc.read(ReadRequest::class_scan(Classes::new(
+        false,
+        EventClasses::new(false, false, true),
+    ))).await {
+        Ok(()) => TestResult::Pass,
+        Err(_) => TestResult::Fail,
+    };
+    let finished = Utc::now();
+    let class3_data = handler_data.lock().unwrap().clone();
+    
+    results.push(TestCaseResult {
+        id: "TC-04".to_string(),
+        name: "Class 3 Event Poll".to_string(),
+        result,
+        started_at: started.to_rfc3339(),
+        finished_at: finished.to_rfc3339(),
+        request_summary: Some("ReadRequest::class_scan(Class 3)".to_string()),
+        response_summary: Some(format!("OK, {} event(s) received", class3_data.points.len())),
+        evidence: Some("Class 3 events".to_string()),
+        captured_data: Some(serde_json::json!({ "class3": class3_data.points })),
+    });
+
+    // TC-10: Reconnect / robustness
+    let started = Utc::now();
+    let result = match assoc.read(ReadRequest::class_scan(Classes::class0())).await {
+        Ok(()) => TestResult::Pass,
+        Err(_) => TestResult::Fail,
+    };
+    let finished = Utc::now();
+    
+    results.push(TestCaseResult {
+        id: "TC-10".to_string(),
+        name: "Robustness / Reconnect (Class 0 after polls)".to_string(),
+        result,
+        started_at: started.to_rfc3339(),
+        finished_at: finished.to_rfc3339(),
+        request_summary: Some("ReadRequest::class_scan(Class 0)".to_string()),
+        response_summary: Some("OK, link verified".to_string()),
+        evidence: Some("Class 0 read after events".to_string()),
+        captured_data: None,
     });
 
     results
@@ -126,6 +267,7 @@ pub async fn run_freeze_suite(
         request_summary: Some("Class 0 read (before/after)".to_string()),
         response_summary: Some(format!("before: {}; after: {}", resp1, resp2)),
         evidence: Some("two Class 0 reads".to_string()),
+        captured_data: None,
     });
     results
 }
@@ -171,6 +313,7 @@ pub async fn run_attributes_suite(
         request_summary: Some(req_summary),
         response_summary: Some(resp_summary),
         evidence: Some(format!("variation={}, set=Default", request_variation)),
+        captured_data: None,
     });
     results
 }
@@ -230,6 +373,7 @@ pub async fn run_unsolicited_suite(
         request_summary: Some("enable unsolicited (association config)".to_string()),
         response_summary: Some(format!("unsolicited count = {}", count)),
         evidence: Some(format!("observed {} ms", observation_ms)),
+        captured_data: None,
     });
 
     // TC-07: disable unsolicited (negative) - manual / not automated without second connection
@@ -242,6 +386,7 @@ pub async fn run_unsolicited_suite(
         request_summary: Some("disable unsolicited".to_string()),
         response_summary: Some("manual: reconnect with enable_unsolicited=false and observe T_wait".to_string()),
         evidence: None,
+        captured_data: None,
     });
 
     results

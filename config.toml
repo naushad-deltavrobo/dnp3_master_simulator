@@ -13,7 +13,8 @@ log_file = "./out/dnp3.log"
 
 [channel]
 type = "tcp"
-endpoint = "127.0.0.1:20000"
+#endpoint = "127.0.0.1:20000"
+endpoint = "192.168.18.152:20000"
 connect_timeout_ms = 5000
 idle_timeout_ms = 30000
 
@@ -52,4 +53,4 @@ expect_frozen_events = true
 
 [device_attributes]
 enabled = true  # Enable device attributes reading
-request_variation = 0  # 0 = any variation (default)
+request_variation = 249  # 0 = any variation (default)

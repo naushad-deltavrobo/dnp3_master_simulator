@@ -15,10 +15,14 @@ pub use association::{
     outstation_address,
     NoOpReadHandler,
     DeviceAttributeReadHandler,
+    DetailedReadHandler,
     NoOpAssociationHandler,
     NoOpAssociationInformation,
     UnsolicitedRecorder,
     UnsolicitedRecorderWrapper,
+    CapturedData,
+    DataPoint,
+    decode_flags,
 };
 pub use report::{RunMetadata, ConnectionStatus, TestReport, TestCaseResult, TestResult, ConfigSummary};
-pub use tests::{run_core_suite, run_unsolicited_suite, run_freeze_suite, run_attributes_suite};
+pub use tests::{run_core_suite, run_core_suite_detailed, run_core_suite_detailed_with_data, run_unsolicited_suite, run_freeze_suite, run_attributes_suite};

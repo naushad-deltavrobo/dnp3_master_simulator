@@ -5,8 +5,8 @@ use clap::{Parser, Subcommand};
 use dnp3_master_test_core::{
     association_config, outstation_address, wait_for_connected, Config, ConfigError,
     ConnectionStatus, NoOpAssociationHandler, NoOpAssociationInformation, NoOpReadHandler,
-    DeviceAttributeReadHandler, RunMetadata, spawn_master_tcp, run_core_suite, 
-    run_unsolicited_suite, run_freeze_suite, run_attributes_suite,
+    DeviceAttributeReadHandler, DetailedReadHandler, RunMetadata, spawn_master_tcp, 
+    run_core_suite_detailed_with_data, run_unsolicited_suite, run_freeze_suite, run_attributes_suite,
     report::{ConnectionResult, TestReport, ConfigSummary, TestCaseResult, TestResult},
     UnsolicitedRecorder, UnsolicitedRecorderWrapper,
 };
@@ -176,11 +176,13 @@ fn run_suite(config_path: &std::path::Path, suite: &str) -> Result<()> {
 
         let test_results = match suite {
             "core" => {
+                let detailed_handler = DetailedReadHandler::new();
+                let handler_data = detailed_handler.data.clone();
                 let mut assoc_handle = channel
                     .add_association(
                         addr,
                         assoc_cfg,
-                        Box::new(NoOpReadHandler),
+                        Box::new(detailed_handler),
                         Box::new(NoOpAssociationHandler),
                         Box::new(NoOpAssociationInformation),
                     )
@@ -191,7 +193,7 @@ fn run_suite(config_path: &std::path::Path, suite: &str) -> Result<()> {
                 wait_for_connected(state_rx, timeout)
                     .await
                     .map_err(|()| anyhow::anyhow!("outstation not reachable"))?;
-                run_core_suite(&mut assoc_handle).await
+                run_core_suite_detailed_with_data(&mut assoc_handle, handler_data).await
             }
             "unsolicited" => {
                 let recorder = std::sync::Arc::new(UnsolicitedRecorder::new());
@@ -252,6 +254,7 @@ fn run_suite(config_path: &std::path::Path, suite: &str) -> Result<()> {
                         request_summary: Some("Skipped".to_string()),
                         response_summary: Some("device_attributes.enabled = false in config".to_string()),
                         evidence: None,
+                        captured_data: None,
                     }]
                 } else {
                     let attr_handler = DeviceAttributeReadHandler::new();

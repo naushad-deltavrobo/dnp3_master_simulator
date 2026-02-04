@@ -1,6 +1,6 @@
 {
   "config_used": {
-    "endpoint": "127.0.0.1:20000",
+    "endpoint": "192.168.18.152:20000",
     "master_address": 2,
     "outstation_address": 1
   },
@@ -10,14 +10,289 @@
   },
   "tests": [
     {
-      "id": "TC-09",
-      "name": "Device Attributes Read",
+      "id": "TC-01",
+      "name": "Class 0 Integrity (Static Data)",
+      "result": "PASS",
+      "started_at": "2026-02-04T18:31:00.310318800+00:00",
+      "finished_at": "2026-02-04T18:31:00.353404500+00:00",
+      "request_summary": "ReadRequest::class_scan(Class 0)",
+      "response_summary": "OK, 20 point(s) received",
+      "evidence": "Class 0 static data",
+      "captured_data": {
+        "class0": [
+          {
+            "flags": 129,
+            "flags_decoded": [
+              "ONLINE",
+              "REFERENCE_ERR"
+            ],
+            "index": 0,
+            "point_type": "BinaryInput",
+            "timestamp": null,
+            "value": true,
+            "variation": "g1v2"
+          },
+          {
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 0,
+            "point_type": "AnalogInput",
+            "timestamp": null,
+            "value": 233.0,
+            "variation": "g30v1"
+          },
+          {
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 1,
+            "point_type": "AnalogInput",
+            "timestamp": null,
+            "value": 212.0,
+            "variation": "g30v1"
+          },
+          {
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 2,
+            "point_type": "AnalogInput",
+            "timestamp": null,
+            "value": 400.0,
+            "variation": "g30v1"
+          },
+          {
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 3,
+            "point_type": "AnalogInput",
+            "timestamp": null,
+            "value": 166.0,
+            "variation": "g30v1"
+          },
+          {
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 4,
+            "point_type": "AnalogInput",
+            "timestamp": null,
+            "value": 529.0,
+            "variation": "g30v1"
+          },
+          {
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 5,
+            "point_type": "AnalogInput",
+            "timestamp": null,
+            "value": 768.0,
+            "variation": "g30v1"
+          },
+          {
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 6,
+            "point_type": "AnalogInput",
+            "timestamp": null,
+            "value": 91.0,
+            "variation": "g30v1"
+          },
+          {
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 7,
+            "point_type": "AnalogInput",
+            "timestamp": null,
+            "value": 342.0,
+            "variation": "g30v1"
+          },
+          {
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 8,
+            "point_type": "AnalogInput",
+            "timestamp": null,
+            "value": 717.0,
+            "variation": "g30v1"
+          },
+          {
+            "flags": 129,
+            "flags_decoded": [
+              "ONLINE",
+              "REFERENCE_ERR"
+            ],
+            "index": 0,
+            "point_type": "BinaryInput",
+            "timestamp": null,
+            "value": true,
+            "variation": "g1v2"
+          },
+          {
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 0,
+            "point_type": "AnalogInput",
+            "timestamp": null,
+            "value": 233.0,
+            "variation": "g30v1"
+          },
+          {
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 1,
+            "point_type": "AnalogInput",
+            "timestamp": null,
+            "value": 212.0,
+            "variation": "g30v1"
+          },
+          {
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 2,
+            "point_type": "AnalogInput",
+            "timestamp": null,
+            "value": 400.0,
+            "variation": "g30v1"
+          },
+          {
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 3,
+            "point_type": "AnalogInput",
+            "timestamp": null,
+            "value": 166.0,
+            "variation": "g30v1"
+          },
+          {
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 4,
+            "point_type": "AnalogInput",
+            "timestamp": null,
+            "value": 529.0,
+            "variation": "g30v1"
+          },
+          {
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 5,
+            "point_type": "AnalogInput",
+            "timestamp": null,
+            "value": 768.0,
+            "variation": "g30v1"
+          },
+          {
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 6,
+            "point_type": "AnalogInput",
+            "timestamp": null,
+            "value": 91.0,
+            "variation": "g30v1"
+          },
+          {
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 7,
+            "point_type": "AnalogInput",
+            "timestamp": null,
+            "value": 342.0,
+            "variation": "g30v1"
+          },
+          {
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 8,
+            "point_type": "AnalogInput",
+            "timestamp": null,
+            "value": 717.0,
+            "variation": "g30v1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "TC-02",
+      "name": "Class 1 Event Poll",
       "result": "FAIL",
-      "started_at": "2026-02-04T17:04:26.690799+00:00",
-      "finished_at": "2026-02-04T17:04:27.204335900+00:00",
-      "request_summary": "ReadRequest::device_attribute(variation=0, set=Default)",
-      "response_summary": "TaskError: RejectedByIin2(Iin { iin1: Iin1 { value: 16 }, iin2: Iin2 { value: 2 } })",
-      "evidence": "variation=0, set=Default"
+      "started_at": "2026-02-04T18:31:00.353483900+00:00",
+      "finished_at": "2026-02-04T18:31:00.353581200+00:00",
+      "request_summary": "ReadRequest::class_scan(Class 1)",
+      "response_summary": "OK, 0 event(s) received",
+      "evidence": "Class 1 events",
+      "captured_data": {
+        "class1": []
+      }
+    },
+    {
+      "id": "TC-03",
+      "name": "Class 2 Event Poll",
+      "result": "FAIL",
+      "started_at": "2026-02-04T18:31:00.353585400+00:00",
+      "finished_at": "2026-02-04T18:31:00.353620300+00:00",
+      "request_summary": "ReadRequest::class_scan(Class 2)",
+      "response_summary": "OK, 0 event(s) received",
+      "evidence": "Class 2 events",
+      "captured_data": {
+        "class2": []
+      }
+    },
+    {
+      "id": "TC-04",
+      "name": "Class 3 Event Poll",
+      "result": "FAIL",
+      "started_at": "2026-02-04T18:31:00.353623900+00:00",
+      "finished_at": "2026-02-04T18:31:00.353714100+00:00",
+      "request_summary": "ReadRequest::class_scan(Class 3)",
+      "response_summary": "OK, 0 event(s) received",
+      "evidence": "Class 3 events",
+      "captured_data": {
+        "class3": []
+      }
+    },
+    {
+      "id": "TC-10",
+      "name": "Robustness / Reconnect (Class 0 after polls)",
+      "result": "FAIL",
+      "started_at": "2026-02-04T18:31:00.353722100+00:00",
+      "finished_at": "2026-02-04T18:31:00.353782+00:00",
+      "request_summary": "ReadRequest::class_scan(Class 0)",
+      "response_summary": "OK, link verified",
+      "evidence": "Class 0 read after events"
     }
   ],
   "log_file": "./out/dnp3.log"
