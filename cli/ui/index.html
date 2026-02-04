@@ -53,6 +53,23 @@
     .flag-badge { display: inline-block; padding: 0.15rem 0.4rem; border-radius: 8px; font-size: 0.7rem; font-weight: 600; margin: 0 0.1rem; }
     .flag-online { background: #c8e6c9; color: #2e7d32; }
     .flag-offline { background: #ffcdd2; color: #c62828; }
+    .class-badge { display: inline-block; padding: 0.2rem 0.5rem; border-radius: 10px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+    .class-badge.class-0 { background: #e3f2fd; color: #1565C0; border: 1px solid #90caf9; }
+    .class-badge.class-1 { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; }
+    .class-badge.class-2 { background: #fff3e0; color: #ef6c00; border: 1px solid #ffb74d; }
+    .class-badge.class-3 { background: #f3e5f5; color: #7b1fa2; border: 1px solid #ce93d8; }
+    .class-badge.class-static { background: #e0e0e0; color: #424242; border: 1px solid #bdbdbd; }
+    .diagnostic-section { margin: 1.5rem 0; padding: 1rem; background: #fff3cd; border-left: 4px solid #ffc107; border-radius: 4px; }
+    .diagnostic-section h4 { margin: 0 0 0.5rem 0; color: #856404; font-size: 1rem; }
+    .diagnostic-table { width: 100%; font-size: 0.9rem; border-collapse: collapse; }
+    .diagnostic-table td { padding: 0.3rem 0.5rem; border-bottom: 1px solid #f0e5b8; }
+    .diagnostic-table td:first-child { font-weight: 600; width: 35%; }
+    .diagnostic-table td:nth-child(2) { width: 35%; }
+    .diagnostic-table td:last-child { font-weight: 600; text-align: right; }
+    .warning-box { margin: 1rem 0; padding: 1rem; background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 4px; color: #721c24; font-size: 0.9rem; line-height: 1.5; }
+    .warning-box strong { color: #721c24; }
+    .info-box { margin: 1rem 0; padding: 1rem; background: #d1ecf1; border: 1px solid #bee5eb; border-radius: 4px; color: #0c5460; font-size: 0.9rem; line-height: 1.5; }
+    .info-box strong { color: #0c5460; }
   </style>
 </head>
 <body>
@@ -255,18 +272,27 @@
         'class3': 'Class 3 - Low Priority Events'
       };
       
+      const classNumbers = {
+        'class0': 0,
+        'class1': 1,
+        'class2': 2,
+        'class3': 3
+      };
+      
       const classKey = classMap[test.id];
       if (classKey && test.captured_data[classKey]) {
         const points = test.captured_data[classKey];
         html += '<h4>' + classNames[classKey] + '</h4>';
-        html += formatPointsTable(points, classKey.includes('class1') || classKey.includes('class2') || classKey.includes('class3'));
+        const isEvent = classKey.includes('class1') || classKey.includes('class2') || classKey.includes('class3');
+        const classNum = classNumbers[classKey];
+        html += formatPointsTable(points, isEvent, classNum);
       }
       
       html += '</div>';
       return html;
     }
     
-    function formatPointsTable(points, showTimestamp) {
+    function formatPointsTable(points, showTimestamp, classNum) {
       if (!points || points.length === 0) {
         return '<p style="color: #666; font-style: italic;">No data received</p>';
       }
@@ -277,6 +303,7 @@
       html += '<th>Index</th>';
       html += '<th>Value</th>';
       html += '<th>Flags</th>';
+      html += '<th>Class</th>';
       html += '<th>Variation</th>';
       if (showTimestamp) {
         html += '<th>Timestamp</th>';
@@ -289,6 +316,26 @@
         html += '<td class="point-index">' + point.index + '</td>';
         html += '<td class="point-value">' + formatValue(point.value) + '</td>';
         html += '<td>' + formatFlags(point.flags_decoded) + '</td>';
+        
+        // Display actual detected classes or fall back to test-based class
+        if (point.actual_classes && point.actual_classes.length > 0) {
+          html += '<td>' + formatActualClasses(point.actual_classes) + '</td>';
+        } else {
+          // Fallback to test-based class
+          let classLabel = 'Class ' + classNum;
+          let classBadgeClass = 'class-badge';
+          if (classNum === 0) {
+            classBadgeClass += ' class-0';
+          } else if (classNum === 1) {
+            classBadgeClass += ' class-1';
+          } else if (classNum === 2) {
+            classBadgeClass += ' class-2';
+          } else if (classNum === 3) {
+            classBadgeClass += ' class-3';
+          }
+          html += '<td><span class="' + classBadgeClass + '">' + classLabel + '</span></td>';
+        }
+        
         html += '<td class="point-variation">' + point.variation + '</td>';
         if (showTimestamp) {
           html += '<td class="timestamp">' + (point.timestamp ? formatTimestamp(point.timestamp) : '-') + '</td>';
@@ -297,6 +344,19 @@
       });
       
       html += '</tbody></table>';
+      return html;
+    }
+    
+    function formatActualClasses(classes) {
+      if (!classes || classes.length === 0) {
+        return '<span class="class-badge class-static">Static Only</span>';
+      }
+      
+      let html = '';
+      classes.forEach(c => {
+        let badgeClass = 'class-badge class-' + c;
+        html += '<span class="' + badgeClass + '">Class ' + c + '</span> ';
+      });
       return html;
     }
     
@@ -347,6 +407,48 @@
         });
       }
     }
+    
+    function formatClassDiagnostics(allTests) {
+      const class0Test = allTests.find(t => t.id === 'TC-01');
+      const class1Test = allTests.find(t => t.id === 'TC-02');
+      const class2Test = allTests.find(t => t.id === 'TC-03');
+      const class3Test = allTests.find(t => t.id === 'TC-04');
+      
+      const class0Count = class0Test?.captured_data?.class0?.length || 0;
+      const class1Count = class1Test?.captured_data?.class1?.length || 0;
+      const class2Count = class2Test?.captured_data?.class2?.length || 0;
+      const class3Count = class3Test?.captured_data?.class3?.length || 0;
+      
+      let html = '<div class="diagnostic-section">';
+      html += '<h4>Class Distribution Diagnostics</h4>';
+      html += '<table class="diagnostic-table">';
+      html += '<tr><td>Class 0 (Static)</td><td>' + class0Count + ' points</td><td>' + (class0Test?.result || 'N/A') + '</td></tr>';
+      html += '<tr><td>Class 1 (Events)</td><td>' + class1Count + ' points</td><td>' + (class1Test?.result || 'N/A') + '</td></tr>';
+      html += '<tr><td>Class 2 (Events)</td><td>' + class2Count + ' points</td><td>' + (class2Test?.result || 'N/A') + '</td></tr>';
+      html += '<tr><td>Class 3 (Events)</td><td>' + class3Count + ' points</td><td>' + (class3Test?.result || 'N/A') + '</td></tr>';
+      html += '</table>';
+      
+      // Detect anomalies
+      if (class1Count === class0Count && class1Count > 0 && class2Count === 0 && class3Count === 0) {
+        html += '<div class="warning-box">';
+        html += '<strong>⚠️ Warning:</strong> Your outstation is returning ALL points for Class 1 read. ';
+        html += 'This suggests your outstation is not filtering by class correctly. ';
+        html += '<br><br><strong>Expected:</strong> Class 1 should only return points assigned to Class 1.<br>';
+        html += '<strong>Actual:</strong> Class 1 returned ' + class1Count + ' points (same as Class 0).<br><br>';
+        html += '<strong>Fix:</strong> Update your outstation code to filter points by their assigned class. ';
+        html += 'See OUTSTATION_CLASS_DEBUGGING.md for details.';
+        html += '</div>';
+      } else if (class1Count > 0 && class2Count === 0 && class3Count === 0) {
+        html += '<div class="info-box">';
+        html += '<strong>ℹ️ Info:</strong> All event points are assigned to Class 1. ';
+        html += 'Classes 2 and 3 are not used. ';
+        html += 'This is valid but consider distributing points across classes by priority.';
+        html += '</div>';
+      }
+      
+      html += '</div>';
+      return html;
+    }
 
     async function connect() {
       document.getElementById('connectStatus').textContent = 'Connecting…';
@@ -389,6 +491,12 @@
           return;
         }
         let html = '';
+        
+        // Add diagnostics section if we have class data
+        if (report.tests && report.tests.some(t => t.id.startsWith('TC-0') && t.id <= 'TC-04')) {
+          html += formatClassDiagnostics(report.tests);
+        }
+        
         (report.tests || []).forEach(t => {
           const c = t.result === 'PASS' ? 'pass' : t.result === 'FAIL' ? 'fail' : 'inconclusive';
           html += '<div class="test-row ' + c + '" onclick="toggleDetails(\'' + t.id + '\')">';

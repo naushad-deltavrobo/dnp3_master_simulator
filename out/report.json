@@ -13,14 +13,19 @@
       "id": "TC-01",
       "name": "Class 0 Integrity (Static Data)",
       "result": "PASS",
-      "started_at": "2026-02-04T18:31:00.310318800+00:00",
-      "finished_at": "2026-02-04T18:31:00.353404500+00:00",
+      "started_at": "2026-02-04T21:14:01.766562400+00:00",
+      "finished_at": "2026-02-04T21:14:01.794391100+00:00",
       "request_summary": "ReadRequest::class_scan(Class 0)",
-      "response_summary": "OK, 20 point(s) received",
+      "response_summary": "OK, 10 point(s) received",
       "evidence": "Class 0 static data",
       "captured_data": {
         "class0": [
           {
+            "actual_classes": [
+              1,
+              1,
+              1
+            ],
             "flags": 129,
             "flags_decoded": [
               "ONLINE",
@@ -33,6 +38,10 @@
             "variation": "g1v2"
           },
           {
+            "actual_classes": [
+              1,
+              3
+            ],
             "flags": 1,
             "flags_decoded": [
               "ONLINE"
@@ -40,10 +49,14 @@
             "index": 0,
             "point_type": "AnalogInput",
             "timestamp": null,
-            "value": 233.0,
+            "value": 313.0,
             "variation": "g30v1"
           },
           {
+            "actual_classes": [
+              1,
+              3
+            ],
             "flags": 1,
             "flags_decoded": [
               "ONLINE"
@@ -51,10 +64,14 @@
             "index": 1,
             "point_type": "AnalogInput",
             "timestamp": null,
-            "value": 212.0,
+            "value": 386.0,
             "variation": "g30v1"
           },
           {
+            "actual_classes": [
+              1,
+              3
+            ],
             "flags": 1,
             "flags_decoded": [
               "ONLINE"
@@ -62,10 +79,14 @@
             "index": 2,
             "point_type": "AnalogInput",
             "timestamp": null,
-            "value": 400.0,
+            "value": 331.0,
             "variation": "g30v1"
           },
           {
+            "actual_classes": [
+              1,
+              3
+            ],
             "flags": 1,
             "flags_decoded": [
               "ONLINE"
@@ -73,10 +94,14 @@
             "index": 3,
             "point_type": "AnalogInput",
             "timestamp": null,
-            "value": 166.0,
+            "value": 777.0,
             "variation": "g30v1"
           },
           {
+            "actual_classes": [
+              1,
+              2
+            ],
             "flags": 1,
             "flags_decoded": [
               "ONLINE"
@@ -84,10 +109,14 @@
             "index": 4,
             "point_type": "AnalogInput",
             "timestamp": null,
-            "value": 529.0,
+            "value": 9.0,
             "variation": "g30v1"
           },
           {
+            "actual_classes": [
+              1,
+              2
+            ],
             "flags": 1,
             "flags_decoded": [
               "ONLINE"
@@ -95,10 +124,14 @@
             "index": 5,
             "point_type": "AnalogInput",
             "timestamp": null,
-            "value": 768.0,
+            "value": 296.0,
             "variation": "g30v1"
           },
           {
+            "actual_classes": [
+              1,
+              3
+            ],
             "flags": 1,
             "flags_decoded": [
               "ONLINE"
@@ -106,10 +139,14 @@
             "index": 6,
             "point_type": "AnalogInput",
             "timestamp": null,
-            "value": 91.0,
+            "value": 829.0,
             "variation": "g30v1"
           },
           {
+            "actual_classes": [
+              1,
+              3
+            ],
             "flags": 1,
             "flags_decoded": [
               "ONLINE"
@@ -117,10 +154,15 @@
             "index": 7,
             "point_type": "AnalogInput",
             "timestamp": null,
-            "value": 342.0,
+            "value": 786.0,
             "variation": "g30v1"
           },
           {
+            "actual_classes": [
+              1,
+              3,
+              3
+            ],
             "flags": 1,
             "flags_decoded": [
               "ONLINE"
@@ -128,118 +170,7 @@
             "index": 8,
             "point_type": "AnalogInput",
             "timestamp": null,
-            "value": 717.0,
-            "variation": "g30v1"
-          },
-          {
-            "flags": 129,
-            "flags_decoded": [
-              "ONLINE",
-              "REFERENCE_ERR"
-            ],
-            "index": 0,
-            "point_type": "BinaryInput",
-            "timestamp": null,
-            "value": true,
-            "variation": "g1v2"
-          },
-          {
-            "flags": 1,
-            "flags_decoded": [
-              "ONLINE"
-            ],
-            "index": 0,
-            "point_type": "AnalogInput",
-            "timestamp": null,
-            "value": 233.0,
-            "variation": "g30v1"
-          },
-          {
-            "flags": 1,
-            "flags_decoded": [
-              "ONLINE"
-            ],
-            "index": 1,
-            "point_type": "AnalogInput",
-            "timestamp": null,
-            "value": 212.0,
-            "variation": "g30v1"
-          },
-          {
-            "flags": 1,
-            "flags_decoded": [
-              "ONLINE"
-            ],
-            "index": 2,
-            "point_type": "AnalogInput",
-            "timestamp": null,
-            "value": 400.0,
-            "variation": "g30v1"
-          },
-          {
-            "flags": 1,
-            "flags_decoded": [
-              "ONLINE"
-            ],
-            "index": 3,
-            "point_type": "AnalogInput",
-            "timestamp": null,
-            "value": 166.0,
-            "variation": "g30v1"
-          },
-          {
-            "flags": 1,
-            "flags_decoded": [
-              "ONLINE"
-            ],
-            "index": 4,
-            "point_type": "AnalogInput",
-            "timestamp": null,
-            "value": 529.0,
-            "variation": "g30v1"
-          },
-          {
-            "flags": 1,
-            "flags_decoded": [
-              "ONLINE"
-            ],
-            "index": 5,
-            "point_type": "AnalogInput",
-            "timestamp": null,
-            "value": 768.0,
-            "variation": "g30v1"
-          },
-          {
-            "flags": 1,
-            "flags_decoded": [
-              "ONLINE"
-            ],
-            "index": 6,
-            "point_type": "AnalogInput",
-            "timestamp": null,
-            "value": 91.0,
-            "variation": "g30v1"
-          },
-          {
-            "flags": 1,
-            "flags_decoded": [
-              "ONLINE"
-            ],
-            "index": 7,
-            "point_type": "AnalogInput",
-            "timestamp": null,
-            "value": 342.0,
-            "variation": "g30v1"
-          },
-          {
-            "flags": 1,
-            "flags_decoded": [
-              "ONLINE"
-            ],
-            "index": 8,
-            "point_type": "AnalogInput",
-            "timestamp": null,
-            "value": 717.0,
+            "value": 39.0,
             "variation": "g30v1"
           }
         ]
@@ -248,48 +179,389 @@
     {
       "id": "TC-02",
       "name": "Class 1 Event Poll",
-      "result": "FAIL",
-      "started_at": "2026-02-04T18:31:00.353483900+00:00",
-      "finished_at": "2026-02-04T18:31:00.353581200+00:00",
+      "result": "PASS",
+      "started_at": "2026-02-04T21:14:01.794471100+00:00",
+      "finished_at": "2026-02-04T21:14:01.817837400+00:00",
       "request_summary": "ReadRequest::class_scan(Class 1)",
-      "response_summary": "OK, 0 event(s) received",
+      "response_summary": "OK, 12 event(s) received",
       "evidence": "Class 1 events",
       "captured_data": {
-        "class1": []
+        "class1": [
+          {
+            "actual_classes": [
+              1,
+              1,
+              1
+            ],
+            "flags": 129,
+            "flags_decoded": [
+              "ONLINE",
+              "REFERENCE_ERR"
+            ],
+            "index": 0,
+            "point_type": "BinaryInput",
+            "timestamp": null,
+            "value": true,
+            "variation": "g1v2"
+          },
+          {
+            "actual_classes": [
+              1,
+              3
+            ],
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 0,
+            "point_type": "AnalogInput",
+            "timestamp": null,
+            "value": 313.0,
+            "variation": "g30v1"
+          },
+          {
+            "actual_classes": [
+              1,
+              3
+            ],
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 1,
+            "point_type": "AnalogInput",
+            "timestamp": null,
+            "value": 386.0,
+            "variation": "g30v1"
+          },
+          {
+            "actual_classes": [
+              1,
+              3
+            ],
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 2,
+            "point_type": "AnalogInput",
+            "timestamp": null,
+            "value": 331.0,
+            "variation": "g30v1"
+          },
+          {
+            "actual_classes": [
+              1,
+              3
+            ],
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 3,
+            "point_type": "AnalogInput",
+            "timestamp": null,
+            "value": 777.0,
+            "variation": "g30v1"
+          },
+          {
+            "actual_classes": [
+              1,
+              2
+            ],
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 4,
+            "point_type": "AnalogInput",
+            "timestamp": null,
+            "value": 9.0,
+            "variation": "g30v1"
+          },
+          {
+            "actual_classes": [
+              1,
+              2
+            ],
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 5,
+            "point_type": "AnalogInput",
+            "timestamp": null,
+            "value": 296.0,
+            "variation": "g30v1"
+          },
+          {
+            "actual_classes": [
+              1,
+              3
+            ],
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 6,
+            "point_type": "AnalogInput",
+            "timestamp": null,
+            "value": 829.0,
+            "variation": "g30v1"
+          },
+          {
+            "actual_classes": [
+              1,
+              3
+            ],
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 7,
+            "point_type": "AnalogInput",
+            "timestamp": null,
+            "value": 786.0,
+            "variation": "g30v1"
+          },
+          {
+            "actual_classes": [
+              1,
+              3,
+              3
+            ],
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 8,
+            "point_type": "AnalogInput",
+            "timestamp": null,
+            "value": 39.0,
+            "variation": "g30v1"
+          },
+          {
+            "actual_classes": [
+              1,
+              1,
+              1
+            ],
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 0,
+            "point_type": "BinaryInput",
+            "timestamp": "Synchronized(Timestamp { value: 1770243011404 })",
+            "value": false,
+            "variation": "g2v2"
+          },
+          {
+            "actual_classes": [
+              1,
+              1,
+              1
+            ],
+            "flags": 129,
+            "flags_decoded": [
+              "ONLINE",
+              "REFERENCE_ERR"
+            ],
+            "index": 0,
+            "point_type": "BinaryInput",
+            "timestamp": "Synchronized(Timestamp { value: 1770243013000 })",
+            "value": true,
+            "variation": "g2v2"
+          }
+        ]
       }
     },
     {
       "id": "TC-03",
       "name": "Class 2 Event Poll",
-      "result": "FAIL",
-      "started_at": "2026-02-04T18:31:00.353585400+00:00",
-      "finished_at": "2026-02-04T18:31:00.353620300+00:00",
+      "result": "PASS",
+      "started_at": "2026-02-04T21:14:01.817920700+00:00",
+      "finished_at": "2026-02-04T21:14:01.824419200+00:00",
       "request_summary": "ReadRequest::class_scan(Class 2)",
-      "response_summary": "OK, 0 event(s) received",
+      "response_summary": "OK, 2 event(s) received",
       "evidence": "Class 2 events",
       "captured_data": {
-        "class2": []
+        "class2": [
+          {
+            "actual_classes": [
+              1,
+              2
+            ],
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 4,
+            "point_type": "AnalogInput",
+            "timestamp": "Synchronized(Timestamp { value: 1770243223000 })",
+            "value": 9.0,
+            "variation": "g32v7"
+          },
+          {
+            "actual_classes": [
+              1,
+              2
+            ],
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 5,
+            "point_type": "AnalogInput",
+            "timestamp": "Synchronized(Timestamp { value: 1770243223000 })",
+            "value": 296.0,
+            "variation": "g32v7"
+          }
+        ]
       }
     },
     {
       "id": "TC-04",
       "name": "Class 3 Event Poll",
-      "result": "FAIL",
-      "started_at": "2026-02-04T18:31:00.353623900+00:00",
-      "finished_at": "2026-02-04T18:31:00.353714100+00:00",
+      "result": "PASS",
+      "started_at": "2026-02-04T21:14:01.824443400+00:00",
+      "finished_at": "2026-02-04T21:14:01.829324300+00:00",
       "request_summary": "ReadRequest::class_scan(Class 3)",
-      "response_summary": "OK, 0 event(s) received",
+      "response_summary": "OK, 8 event(s) received",
       "evidence": "Class 3 events",
       "captured_data": {
-        "class3": []
+        "class3": [
+          {
+            "actual_classes": [
+              1,
+              3,
+              3
+            ],
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 8,
+            "point_type": "AnalogInput",
+            "timestamp": "Synchronized(Timestamp { value: 1770243193000 })",
+            "value": 408.0,
+            "variation": "g32v7"
+          },
+          {
+            "actual_classes": [
+              1,
+              3
+            ],
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 0,
+            "point_type": "AnalogInput",
+            "timestamp": "Synchronized(Timestamp { value: 1770243223000 })",
+            "value": 313.0,
+            "variation": "g32v7"
+          },
+          {
+            "actual_classes": [
+              1,
+              3
+            ],
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 1,
+            "point_type": "AnalogInput",
+            "timestamp": "Synchronized(Timestamp { value: 1770243223000 })",
+            "value": 386.0,
+            "variation": "g32v7"
+          },
+          {
+            "actual_classes": [
+              1,
+              3
+            ],
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 2,
+            "point_type": "AnalogInput",
+            "timestamp": "Synchronized(Timestamp { value: 1770243223000 })",
+            "value": 331.0,
+            "variation": "g32v7"
+          },
+          {
+            "actual_classes": [
+              1,
+              3
+            ],
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 3,
+            "point_type": "AnalogInput",
+            "timestamp": "Synchronized(Timestamp { value: 1770243223000 })",
+            "value": 777.0,
+            "variation": "g32v7"
+          },
+          {
+            "actual_classes": [
+              1,
+              3
+            ],
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 6,
+            "point_type": "AnalogInput",
+            "timestamp": "Synchronized(Timestamp { value: 1770243223000 })",
+            "value": 829.0,
+            "variation": "g32v7"
+          },
+          {
+            "actual_classes": [
+              1,
+              3
+            ],
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 7,
+            "point_type": "AnalogInput",
+            "timestamp": "Synchronized(Timestamp { value: 1770243223000 })",
+            "value": 786.0,
+            "variation": "g32v7"
+          },
+          {
+            "actual_classes": [
+              1,
+              3,
+              3
+            ],
+            "flags": 1,
+            "flags_decoded": [
+              "ONLINE"
+            ],
+            "index": 8,
+            "point_type": "AnalogInput",
+            "timestamp": "Synchronized(Timestamp { value: 1770243223000 })",
+            "value": 39.0,
+            "variation": "g32v7"
+          }
+        ]
       }
     },
     {
       "id": "TC-10",
       "name": "Robustness / Reconnect (Class 0 after polls)",
-      "result": "FAIL",
-      "started_at": "2026-02-04T18:31:00.353722100+00:00",
-      "finished_at": "2026-02-04T18:31:00.353782+00:00",
+      "result": "PASS",
+      "started_at": "2026-02-04T21:14:01.829448800+00:00",
+      "finished_at": "2026-02-04T21:14:01.849345100+00:00",
       "request_summary": "ReadRequest::class_scan(Class 0)",
       "response_summary": "OK, link verified",
       "evidence": "Class 0 read after events"

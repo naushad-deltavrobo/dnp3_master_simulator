@@ -27,7 +27,7 @@ app_timeout_ms = 6000
 [[associations]]
 name = "dut"
 outstation_address = 1
-enable_unsolicited = true
+enable_unsolicited = false
 startup_integrity_classes = true
 response_timeout_ms = 6000
 
@@ -43,7 +43,7 @@ classes = [1, 2, 3]
 period_ms = 0
 
 [unsolicited]
-expect_enabled = true
+expect_enabled = false
 confirm_timeout_ms = 2000
 
 [freeze]

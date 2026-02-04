@@ -25,6 +25,8 @@ pub struct DataPoint {
     pub flags_decoded: Vec<String>,
     pub timestamp: Option<String>,
     pub variation: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub actual_classes: Option<Vec<u8>>,
 }
 
 /// Container for all captured data
@@ -186,6 +188,7 @@ fn format_attribute(attr: &dnp3::app::attr::AnyAttribute) -> String {
 pub struct DetailedReadHandler {
     pub data: std::sync::Arc<std::sync::Mutex<CapturedData>>,
     current_variation: std::sync::Arc<std::sync::Mutex<String>>,
+    current_read_type: std::sync::Arc<std::sync::Mutex<Option<ReadType>>>,
 }
 
 impl DetailedReadHandler {
@@ -193,6 +196,7 @@ impl DetailedReadHandler {
         Self {
             data: std::sync::Arc::new(std::sync::Mutex::new(CapturedData::default())),
             current_variation: std::sync::Arc::new(std::sync::Mutex::new(String::new())),
+            current_read_type: std::sync::Arc::new(std::sync::Mutex::new(None)),
         }
     }
 
@@ -203,6 +207,20 @@ impl DetailedReadHandler {
     pub fn clear(&self) {
         self.data.lock().unwrap().points.clear();
     }
+    
+    fn should_capture_data(&self) -> bool {
+        if let Some(read_type) = *self.current_read_type.lock().unwrap() {
+            match read_type {
+                ReadType::StartupIntegrity => true,  // Capture startup integrity
+                ReadType::SinglePoll => true,        // Capture manual polls
+                ReadType::PeriodicPoll => true,      // Capture periodic polls
+                ReadType::Unsolicited => false,      // IGNORE unsolicited!
+            }
+        } else {
+            // If no read type, don't capture (defensive)
+            false
+        }
+    }
 }
 
 impl ReadHandler for DetailedReadHandler {
@@ -212,6 +230,10 @@ impl ReadHandler for DetailedReadHandler {
         header: ResponseHeader,
     ) -> MaybeAsync<()> {
         info!("begin_fragment read_type={:?} header={:?}", read_type, header);
+        
+        // Store the current read type for filtering
+        *self.current_read_type.lock().unwrap() = Some(read_type);
+        
         MaybeAsync::ready(())
     }
 
@@ -221,6 +243,10 @@ impl ReadHandler for DetailedReadHandler {
         header: ResponseHeader,
     ) -> MaybeAsync<()> {
         info!("end_fragment read_type={:?} header={:?}", read_type, header);
+        
+        // Clear the read type after fragment completes
+        *self.current_read_type.lock().unwrap() = None;
+        
         MaybeAsync::ready(())
     }
 
@@ -229,6 +255,14 @@ impl ReadHandler for DetailedReadHandler {
         info: HeaderInfo,
         iter: &mut dyn Iterator<Item = (BinaryInput, u16)>,
     ) {
+        // Only capture if this is a solicited response
+        if !self.should_capture_data() {
+            info!("Ignoring unsolicited BinaryInput data");
+            // Still need to consume the iterator
+            for _ in iter {}
+            return;
+        }
+        
         let variation = format!("{}", info.variation);
         *self.current_variation.lock().unwrap() = variation.clone();
         
@@ -243,6 +277,7 @@ impl ReadHandler for DetailedReadHandler {
                 flags_decoded: decode_flags(point.flags.value),
                 timestamp,
                 variation: variation.clone(),
+                actual_classes: None,
             };
             
             self.data.lock().unwrap().points.push(data_point);
@@ -254,6 +289,13 @@ impl ReadHandler for DetailedReadHandler {
         info: HeaderInfo,
         iter: &mut dyn Iterator<Item = (DoubleBitBinaryInput, u16)>,
     ) {
+        // Only capture if this is a solicited response
+        if !self.should_capture_data() {
+            info!("Ignoring unsolicited DoubleBitBinaryInput data");
+            for _ in iter {}
+            return;
+        }
+        
         let variation = format!("{}", info.variation);
         
         for (point, index) in iter {
@@ -267,6 +309,7 @@ impl ReadHandler for DetailedReadHandler {
                 flags_decoded: decode_flags(point.flags.value),
                 timestamp,
                 variation: variation.clone(),
+                actual_classes: None,
             };
             
             self.data.lock().unwrap().points.push(data_point);
@@ -278,6 +321,13 @@ impl ReadHandler for DetailedReadHandler {
         info: HeaderInfo,
         iter: &mut dyn Iterator<Item = (AnalogInput, u16)>,
     ) {
+        // Only capture if this is a solicited response
+        if !self.should_capture_data() {
+            info!("Ignoring unsolicited AnalogInput data");
+            for _ in iter {}
+            return;
+        }
+        
         let variation = format!("{}", info.variation);
         
         for (point, index) in iter {
@@ -291,6 +341,7 @@ impl ReadHandler for DetailedReadHandler {
                 flags_decoded: decode_flags(point.flags.value),
                 timestamp,
                 variation: variation.clone(),
+                actual_classes: None,
             };
             
             self.data.lock().unwrap().points.push(data_point);
@@ -302,6 +353,13 @@ impl ReadHandler for DetailedReadHandler {
         info: HeaderInfo,
         iter: &mut dyn Iterator<Item = (Counter, u16)>,
     ) {
+        // Only capture if this is a solicited response
+        if !self.should_capture_data() {
+            info!("Ignoring unsolicited Counter data");
+            for _ in iter {}
+            return;
+        }
+        
         let variation = format!("{}", info.variation);
         
         for (point, index) in iter {
@@ -315,6 +373,7 @@ impl ReadHandler for DetailedReadHandler {
                 flags_decoded: decode_flags(point.flags.value),
                 timestamp,
                 variation: variation.clone(),
+                actual_classes: None,
             };
             
             self.data.lock().unwrap().points.push(data_point);
@@ -326,6 +385,13 @@ impl ReadHandler for DetailedReadHandler {
         info: HeaderInfo,
         iter: &mut dyn Iterator<Item = (FrozenCounter, u16)>,
     ) {
+        // Only capture if this is a solicited response
+        if !self.should_capture_data() {
+            info!("Ignoring unsolicited FrozenCounter data");
+            for _ in iter {}
+            return;
+        }
+        
         let variation = format!("{}", info.variation);
         
         for (point, index) in iter {
@@ -339,6 +405,7 @@ impl ReadHandler for DetailedReadHandler {
                 flags_decoded: decode_flags(point.flags.value),
                 timestamp,
                 variation: variation.clone(),
+                actual_classes: None,
             };
             
             self.data.lock().unwrap().points.push(data_point);
@@ -350,6 +417,13 @@ impl ReadHandler for DetailedReadHandler {
         info: HeaderInfo,
         iter: &mut dyn Iterator<Item = (FrozenAnalogInput, u16)>,
     ) {
+        // Only capture if this is a solicited response
+        if !self.should_capture_data() {
+            info!("Ignoring unsolicited FrozenAnalogInput data");
+            for _ in iter {}
+            return;
+        }
+        
         let variation = format!("{}", info.variation);
         
         for (point, index) in iter {
@@ -363,6 +437,7 @@ impl ReadHandler for DetailedReadHandler {
                 flags_decoded: decode_flags(point.flags.value),
                 timestamp,
                 variation: variation.clone(),
+                actual_classes: None,
             };
             
             self.data.lock().unwrap().points.push(data_point);
@@ -374,6 +449,13 @@ impl ReadHandler for DetailedReadHandler {
         info: HeaderInfo,
         iter: &mut dyn Iterator<Item = (BinaryOutputStatus, u16)>,
     ) {
+        // Only capture if this is a solicited response
+        if !self.should_capture_data() {
+            info!("Ignoring unsolicited BinaryOutputStatus data");
+            for _ in iter {}
+            return;
+        }
+        
         let variation = format!("{}", info.variation);
         
         for (point, index) in iter {
@@ -387,6 +469,7 @@ impl ReadHandler for DetailedReadHandler {
                 flags_decoded: decode_flags(point.flags.value),
                 timestamp,
                 variation: variation.clone(),
+                actual_classes: None,
             };
             
             self.data.lock().unwrap().points.push(data_point);
@@ -398,6 +481,13 @@ impl ReadHandler for DetailedReadHandler {
         info: HeaderInfo,
         iter: &mut dyn Iterator<Item = (AnalogOutputStatus, u16)>,
     ) {
+        // Only capture if this is a solicited response
+        if !self.should_capture_data() {
+            info!("Ignoring unsolicited AnalogOutputStatus data");
+            for _ in iter {}
+            return;
+        }
+        
         let variation = format!("{}", info.variation);
         
         for (point, index) in iter {
@@ -411,6 +501,7 @@ impl ReadHandler for DetailedReadHandler {
                 flags_decoded: decode_flags(point.flags.value),
                 timestamp,
                 variation: variation.clone(),
+                actual_classes: None,
             };
             
             self.data.lock().unwrap().points.push(data_point);

@@ -219,6 +219,61 @@ pub async fn run_core_suite_detailed_with_data(
         captured_data: Some(serde_json::json!({ "class3": class3_data.points })),
     });
 
+    // Build class assignment map by analyzing which classes returned which points
+    use std::collections::HashMap;
+    let mut point_class_map: HashMap<(String, u16), Vec<u8>> = HashMap::new();
+    
+    // Scan Class 1 points
+    for point in &class1_data.points {
+        let key = (point.point_type.clone(), point.index);
+        point_class_map.entry(key).or_insert_with(Vec::new).push(1);
+    }
+    
+    // Scan Class 2 points
+    for point in &class2_data.points {
+        let key = (point.point_type.clone(), point.index);
+        point_class_map.entry(key).or_insert_with(Vec::new).push(2);
+    }
+    
+    // Scan Class 3 points
+    for point in &class3_data.points {
+        let key = (point.point_type.clone(), point.index);
+        point_class_map.entry(key).or_insert_with(Vec::new).push(3);
+    }
+    
+    // Update actual_classes for each test result's points
+    for test_result in &mut results {
+        if let Some(captured_data) = &mut test_result.captured_data {
+            if let Some(obj) = captured_data.as_object_mut() {
+                for (_class_key, class_points) in obj.iter_mut() {
+                    if let Some(points_array) = class_points.as_array_mut() {
+                        for point_val in points_array {
+                            if let Some(point_obj) = point_val.as_object_mut() {
+                                // Get point type and index
+                                let point_type = point_obj.get("point_type")
+                                    .and_then(|v| v.as_str())
+                                    .unwrap_or("")
+                                    .to_string();
+                                let index = point_obj.get("index")
+                                    .and_then(|v| v.as_u64())
+                                    .unwrap_or(0) as u16;
+                                
+                                // Look up actual classes
+                                let key = (point_type, index);
+                                if let Some(classes) = point_class_map.get(&key) {
+                                    point_obj.insert(
+                                        "actual_classes".to_string(),
+                                        serde_json::json!(classes)
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
     // TC-10: Reconnect / robustness
     let started = Utc::now();
     let result = match assoc.read(ReadRequest::class_scan(Classes::class0())).await {
