@@ -53,4 +53,4 @@ expect_frozen_events = true
 
 [device_attributes]
 enabled = true  # Enable device attributes reading
-request_variation = 249  # 0 = any variation (default)
+request_variation = 252  # 0 = any variation (default)
